@@ -1,0 +1,741 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#08171f"><title>幻光湾 · 潮汐小筑</title><style>
+
+*{box-sizing:border-box}
+body{margin:0;background:#041223;color:#ddfbff;font:15px "Microsoft YaHei",sans-serif}
+main{max-width:1150px;margin:auto;padding:3vh 3vw}
+header,footer,.row{display:flex;align-items:center;justify-content:space-between;gap:12px}
+h1{font-size:23px;letter-spacing:4px;margin:4px 0}
+small{font:12px monospace;letter-spacing:2px;color:#76e1d6}
+strong{font:700 23px monospace;color:#ffe599}
+button{cursor:pointer;background:#12354a;border:1px solid #2b546b;border-radius:12px;padding:12px 17px;color:inherit;font:inherit}
+button:hover{border-color:#90ffe6;background:#17495e}
+button:active{transform:translateY(1px)}
+#feed{background:#88f2cf;color:#073339;font-weight:bold}
+section{position:relative;margin:20px 0;border:1px solid #25546a;border-radius:22px;overflow:hidden}
+canvas{width:100%;display:block;image-rendering:pixelated;cursor:crosshair}
+aside,#tip{position:absolute;background:#04192fc9;padding:9px 15px;border-radius:20px;font-size:13px;pointer-events:none}
+aside{left:14px;top:14px}
+#tip{bottom:12px;left:50%;transform:translateX(-50%);white-space:nowrap}
+footer,.row{flex-wrap:wrap}
+#info,p{color:#9cbdce;font-size:13px;line-height:1.8}
+dialog{background:#092339;color:white;border:1px solid #37728b;border-radius:22px;width:min(460px,94%);padding:22px}
+dialog::backdrop{background:#020b1fc9}
+#items button{width:100%;display:flex;justify-content:space-between;margin-top:9px}
+#items b{color:#ffdf89}
+body.quiet main{padding:0;max-width:none}
+body.quiet header,body.quiet footer,body.quiet aside,body.quiet #info,body.quiet #tip{display:none}
+body.quiet section{margin:0;border:none;border-radius:0}
+body.quiet canvas{height:100vh;object-fit:contain}
+#back{display:none}
+.quiet #back{display:block;position:fixed;right:10px;top:10px;opacity:.35}
+.quiet #back:hover{opacity:1}
+@media(max-width:640px){main{padding:12px}
+h1{font-size:17px}
+button{padding:9px}
+aside{top:4px;left:5px}
+#tip{font-size:11px;bottom:4px}
+small{letter-spacing:0}
+}
+
+#reef{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:16px;background:#0b263c;padding:15px;border-radius:16px;color:#a8dfde;font-size:14px}
+#reef span{flex:1;min-width:180px;line-height:1.8}
+#reef button{padding:8px 12px}
+.quiet #reef{display:none}
+dialog{max-height:85vh}
+#list div{padding:10px;border-bottom:1px solid #265165;line-height:1.8}
+progress{accent-color:#89eed1;width:100%}
+.quiet main>.row{display:none}
+#pair{color:#ffdf99}
+#pair:disabled{opacity:.5}
+
+.quiet #storage{display:none} #storage{font-size:13px;padding:7px 12px} #storageNote{color:#ffda99}
+body{background:#08171f;font:14px "Microsoft YaHei",sans-serif;color:#e0f5f3}
+main{max-width:1500px;padding:18px 3vw}
+header{margin:0 0 16px}header>div,nav{display:flex;align-items:center;gap:14px}
+h1{font-size:20px}small{font-size:11px;color:#88c8c4}strong{font-size:19px}button,select{padding:9px 14px;color:#d0eeef;background:#13303c;border:1px solid #294552;border-radius:10px;font:inherit;cursor:pointer}button:hover{background:#214652}
+.grid{display:grid;grid-template-columns:minmax(0,1fr) 286px;gap:18px}
+section{margin:0;background:radial-gradient(ellipse at 45% 36%,#357479,#18424f 48%,#0a222e 90%);height:clamp(490px,77vh,900px);border-radius:20px;isolation:isolate}
+.night section{background:radial-gradient(ellipse at 47% 48%,#2f3867,#111f40 53%,#060e22)}
+canvas{position:absolute;height:100%;inset:0;touch-action:none;cursor:grab;image-rendering:auto}canvas:active{cursor:grabbing}
+aside{background:none;left:9px;top:12px;color:#c9ebe6;line-height:1.9}aside b{font-size:21px;letter-spacing:3px;color:white}
+#tip{bottom:18px;color:#c0dfdf;background:#081921a8;font-size:12px}
+.tools{position:absolute;right:15px;top:17px;display:flex;gap:6px}.tools button,.tools select{background:#091e2abb;font-size:13px;padding:8px 10px}
+.panel{display:flex;flex-direction:column;gap:14px;padding:18px;background:#0d232e;border:1px solid #213f49;border-radius:18px}
+.panel h2{font-size:15px;margin:0}#cap{font-size:13px;color:#9ecac7}#reef{padding:0;background:none;gap:8px;margin:0}#reef span{font-size:13px;min-width:100%;line-height:2}#reef button,.panel .row button{font-size:13px;flex:1;padding:10px 6px}.panel .row{gap:7px}
+#feed{font-weight:bold;padding:13px;background:#94ecd1}
+#pair{background:#453925;border-color:#78613b}
+hr{margin:1px 0;border:0;border-top:1px solid #26404a}
+#state{font-size:13px;color:#ffe1a0}
+#info{margin-top:auto;margin-bottom:0;font-size:12px}
+#fps{position:absolute;bottom:20px;right:18px;font:12px monospace;color:#a0cac8}
+.quiet .panel,.quiet .tools,.quiet #fps{display:none}.quiet .grid{display:block}.quiet section{height:100vh}.quiet #back{z-index:5}
+@media(max-width:940px){.grid{grid-template-columns:1fr}section{height:65vh;min-height:365px}.panel{gap:10px}header small,#fps{display:none}}
+@media(max-width:600px){aside{top:48px;font-size:11px}aside b{font-size:15px}.tools{top:10px}nav{gap:5px}header>div{gap:6px}strong{font-size:14px}#tip{bottom:7px;font-size:10px}header button{font-size:12px;padding:6px}h1{font-size:16px;letter-spacing:1px}}
+body{font-size:16px}button,select,#storage,.tools button,.tools select,#reef button,.panel .row button{font-size:14px;min-height:40px}
+select{appearance:none;background-image:linear-gradient(45deg,transparent 50%,#9adace 50%),linear-gradient(-45deg,transparent 50%,#9adace 50%)!important;background-position:calc(100% - 14px) 50%,calc(100% - 10px) 50%!important;background-size:4px 4px!important;background-repeat:no-repeat!important;padding-right:24px!important}
+canvas{user-select:none;-webkit-touch-callout:none}
+dialog{max-height:85dvh;overscroll-behavior:contain}
+body.quiet section,body.quiet canvas{height:100dvh}body.quiet #back{opacity:.75;right:max(12px,env(safe-area-inset-right));top:max(12px,env(safe-area-inset-top))}
+@media(max-width:940px){
+ main{padding:max(9px,env(safe-area-inset-top)) max(10px,env(safe-area-inset-right)) max(16px,env(safe-area-inset-bottom)) max(10px,env(safe-area-inset-left))}
+ header{margin-bottom:9px}header nav{gap:8px}
+ h1{font-size:18px;letter-spacing:0}
+ section{height:clamp(300px,94vw,52dvh);min-height:0}
+ .grid{gap:10px}.tools{right:8px;top:8px;gap:4px}
+ .tools button,.tools select{padding:5px 8px}
+ aside{left:1px;top:2px;font-size:12px;line-height:1.4;padding:10px}
+ aside b{font-size:16px;letter-spacing:1px}
+ #tip{font-size:12px;bottom:8px;text-align:center;max-width:98%;padding:7px 10px}
+ .panel{padding:14px;gap:10px}
+ .panel .row button,#reef button{min-height:44px}
+ #reef span{font-size:14px;line-height:1.6}
+ #feed{padding:11px}
+ #storage{font-size:14px}#state{font-size:14px}
+ #back{font-size:14px}
+}
+@media(max-width:360px){#phase{display:none}aside b{letter-spacing:0;font-size:14px}h1{font-size:16px}.tools select{max-width:98px}#tip{font-size:11px}}
+@media(orientation:landscape) and (max-height:550px) and (max-width:1100px){
+ header{margin-bottom:5px}main{padding-block:5px}
+ .grid{grid-template-columns:minmax(0,1fr) min(34vw,285px);gap:8px}
+ section,.panel{height:calc(100dvh - 64px);min-height:0}
+ .panel{overflow:auto;padding:10px;display:block}
+ .panel>*{margin-bottom:9px;width:100%}
+ #phase,#fps,header small{display:none}
+ aside{top:6px;padding:10px}aside b{font-size:14px}
+ #tip{font-size:11px;padding:5px;bottom:3px}
+ .tools{top:5px;right:6px}
+ .tools button,.tools select{font-size:13px;padding:4px}
+}
+@media(pointer:coarse){.kbd{display:none}button{touch-action:manipulation}}
+</style>
+<main><header><div><h1>潮汐小筑</h1><small>TIDEPOOL　/　07</small></div><nav><strong id="money"></strong><small id="rate"></small><button id="storage">存档管理</button></nav></header>
+<div class="grid"><section><canvas id="tank"></canvas><aside><b>幻光湾</b><br><span id="phase">浅海 · 日光</span></aside>
+<div class="tools"><button id="orbit">环绕</button><button id="reset">复位</button><select aria-label="画质" id="qualityMode"><option value="30">标准 30</option><option value="15">节能 15</option><option value="60">高清 60</option></select></div>
+<div id="tip">拖动旋转　·　双指或滚轮缩放　·　轻点投喂</div><div id="fps"></div></section>
+<div class="panel"><div class="row"><h2>我的鱼缸</h2><span id="cap"></span></div><button id="feed">撒鱼粮<span class="kbd">　F</span></button><div id="reef"></div><button id="shop">鱼市与扩缸</button><hr>
+<h2>育幼室</h2><span id="state"></span><div class="row"><button id="showTree">家谱</button><button id="pair">开始孵化</button></div><hr>
+<div class="row"><button id="moon">☾ 夜间　N</button><button id="view">纯观赏<span class="kbd">　V</span></button></div>
+<p id="info"></p></div></div><button id="back">退出观赏</button></main>
+<dialog id="tree"><button onclick="this.closest('dialog').close()">关闭</button><p>同种成鱼可繁殖，每枚卵占一个位置。首枚90秒，之后12分钟。每次有2%概率出现星辉变异。</p><div id="history"></div></dialog><dialog id="files"><div class="row"><b>存档管理</b><button onclick="this.closest('dialog').close()">关闭 ×</button></div><p id="storageNote"></p><p>更换文件路径或浏览器前先导出。导入会替换当前鱼缸，旧版本存档保持不变。</p><div class="row"><button id="out">导出 JSON</button><button id="in">导入 JSON</button><input hidden type="file" id="pick" accept=".json"></div></dialog><dialog id="album"><div class="row"><b>鱼群手册</b><button onclick="$('album').close()">关闭 ×</button></div><p>饱腹度达到 50% 时，这条鱼的产量增加 50%。达到 90% 就会停口，每分钟消耗 10%。累计吃下 10 粒长成成鱼，永久增产 25%。</p><div id="list"></div></dialog><dialog id="market"><div class="row"><b>港湾鱼市</b><button id="closeBtn">关闭 ×</button></div><p id="wallet"></p><div id="items"></div><p id="notice">鱼会持续产出珍珠，不喂食也不会死亡。</p></dialog>
+<script>function founder(j) { return [j % 3, j % 3, (j + 1) % 3, j % 3, 1, 0, -1, -1]; }
+function insertFish(s, i, gene = founder(s.ids.length), full = 25) {
+    if (s.ids.length + Number(!!s.egg) >= s.max)
+        throw Error('没有空余鱼位');
+    s.ids.push(i);
+    s.full.push(full);
+    s.meals.push(0);
+    s.g.push(gene);
+}
+function hatch(s) {
+    if (!s.egg)
+        throw Error('没有鱼卵');
+    const z = s.egg.z;
+    s.egg = null;
+    insertFish(s, s.ids[z[6]], z, 40);
+    s.births = (s.births || 0) + 1;
+    s.baby = s.ids.length;
+}
+function normalize(input) {
+    const s = structuredClone(input);
+    const valid = (ok) => { if (!ok)
+        throw Error('存档格式或数值无效'); };
+    const int = (n, m) => Number.isInteger(n) && n >= 0 && n <= m;
+    const n = s.ids.length;
+    valid(Array.isArray(s.ids) && n > 0 && n <= s.max && [5, 8, 11, 14, 17, 20].includes(s.max) && s.ids.every(x => int(x, 4)));
+    valid(Number.isFinite(s.coins) && s.coins >= 0 && Number.isFinite(s.last) && s.last > 0);
+    s.full ??= s.ids.map(() => 25);
+    s.meals ??= s.ids.map(() => 0);
+    s.shrimp ??= false;
+    s.clean ??= 0;
+    s.waste ??= [];
+    valid(s.full.length === n && s.meals.length === n && s.full.every(v => Number.isFinite(v) && v >= 0 && v <= 100) && s.meals.every(v => int(v, 1e9)));
+    valid(typeof s.shrimp === 'boolean' && Number.isFinite(s.clean) && s.clean >= 0 && s.clean < 4 && s.waste.length <= 25 && s.waste.every(Number.isFinite));
+    valid(int(s.births ?? 0, n) && int(s.baby ?? 0, n) && (!s.schema || s.schema === 5));
+    function gene(z, j) {
+        return Array.isArray(z) && z.length === 8 && z.slice(0, 4).every(v => int(v, 2)) && int(z[5], 2) && int(z[4], 20) &&
+            (z[4] === 1 ? z[6] === -1 && z[7] === -1 : z[4] > 1 && int(z[6], j - 1) && int(z[7], j - 1) && z[6] !== z[7] && s.ids[z[6]] === s.ids[z[7]] && (j === n || s.ids[j] === s.ids[z[6]]));
+    }
+    s.g ??= s.ids.map((_, j) => founder(j));
+    // Buggy V0.4 stores child + dummy founder on birth, nothing on purchase.
+    if (s.schema !== 5 && (s.g.length !== n || s.g.some((z, j) => !gene(z, j)) || s.g.some((z, j) => z[4] > 1 && JSON.stringify(s.g[j + 1]) === JSON.stringify(founder(j))))) {
+        const old = s.g;
+        s.g = s.ids.map((_, j) => founder(j));
+        let cursor = 0;
+        for (let k = 0; k < old.length; k++) {
+            const z = old[k];
+            if (z[4] <= 1)
+                continue;
+            const hint = old[k + 1];
+            let j = s.ids.findIndex((_, idx) => idx >= cursor && gene(z, idx) && JSON.stringify(hint) === JSON.stringify(founder(idx)));
+            if (j < 0)
+                j = s.ids.findIndex((_, idx) => idx >= cursor && gene(z, idx));
+            if (j >= 0) {
+                s.g[j] = z;
+                cursor = j + 1;
+            }
+        }
+        s.repair = true;
+    }
+    valid(s.g.length === n && s.g.every(gene));
+    if (s.egg)
+        valid(n < s.max && gene(s.egg.z, n) && s.egg.z[4] > 1 && Number.isFinite(s.egg.left) && s.egg.left > 0 && s.egg.left <= 720);
+    s.schema = 5;
+    return s;
+}
+
+const $ = id => document.getElementById(id), c = $('tank'), key = 'tidepool-local-v6', rand = Math.random, sin = Math.sin;
+let kinds = [['薄荷灯', 25, 1, '#71fce4', '#149cb9'], ['橘子汽水', 55, 2, '#ffa65d', '#ea5050'], ['暮光蝶', 150, 5, '#e4b7ff', '#8757d9'], ['柠檬月', 400, 12, '#ffed8c', '#f69b40'], ['星河鲸', 1200, 35, '#9cdcff', '#5058d4']];
+let s = { coins: 35, ids: [0, 1, 0], max: 5, meals: [10, 0, 10], last: Date.now() }, saved = true;
+let storageNote = '当前浏览器自动保存', blocked = false;
+try {
+    for (let i = 6; i >= 1; i--) {
+        const raw = localStorage.getItem('tidepool-local-v' + i);
+        if (raw) {
+            s = normalize(JSON.parse(raw));
+            if (i < 6)
+                storageNote = '已从 V0.' + i + ' 复制存档';
+            break;
+        }
+    }
+}
+catch (err) {
+    blocked = true;
+    saved = false;
+    storageNote = '无法读取原存档，已暂停写入，原始数据未覆盖。可导入备份。';
+}
+s = normalize(s);
+function save() {
+    if (blocked)
+        return;
+    try {
+        localStorage.setItem(key, JSON.stringify(s));
+        saved = true;
+    }
+    catch {
+        saved = false;
+    }
+}
+$('storage').onclick = () => {
+    $('storageNote').textContent = storageNote + (s.repair ? ' · 已推算修复旧版基因错位，请检查家谱。' : '');
+    $('files').showModal();
+};
+$('out').onclick = () => {
+    accrue();
+    save();
+    const url = URL.createObjectURL(new Blob([JSON.stringify(s)], { type: 'application/json' }));
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = 'TidePool-' + Date.now() + '.json';
+    a.click();
+    setTimeout(() => URL.revokeObjectURL(url), 30000);
+};
+$('in').onclick = () => $('pick').click();
+$('pick').onchange = async (event) => {
+    const file = event.target.files[0];
+    event.target.value = '';
+    if (!file)
+        return;
+    try {
+        if (file.size > 100000)
+            throw Error();
+        const next = normalize(JSON.parse(await file.text()));
+        if (!confirm('导入含 ' + next.ids.length + ' 条鱼的存档并替换当前进度？'))
+            return;
+        const prev = localStorage.getItem(key);
+        if (prev)
+            localStorage.setItem(key + '-backup', prev);
+        localStorage.setItem(key, JSON.stringify(next));
+        blocked = true;
+        location.reload();
+    }
+    catch {
+        $('storageNote').textContent = '导入失败，请核对 JSON 和存储权限。当前游戏未替换。';
+    }
+};
+
+function parents() {
+    let pairs = [];
+    s.ids.forEach((v, i) => { for (let j = i + 1; j < s.ids.length; j++)
+        if (s.ids[j] === v && s.meals[i] >= 10 && s.meals[j] >= 10)
+            pairs.push([i, j]); });
+    return pairs[(s.births || 0) % pairs.length];
+}
+function breed() {
+    accrue();
+    let p = parents();
+    if (!p || s.egg || s.ids.length >= s.max)
+        return;
+    let [i, j] = p, a = s.g[i], b = s.g[j], z = [0, 1, 2, 3].map(k => Math.random() < .5 ? a[k] : b[k]);
+    z.push(Math.max(a[4], b[4]) + 1, Math.random() < .02 ? 2 : (a[5] || b[5]) && Math.random() < .25 ? 1 : 0, i, j);
+    s.egg = { z, left: s.births ? 720 : 90 };
+    save();
+    hud();
+}
+function born() { hatch(s); if (readyFish)
+    spawn(s.ids.at(-1)); }
+var readyFish = false;
+const eco = () => s.max > 5, quality = () => Math.max(0, 100 - s.waste.length * 4), boost = () => eco() && quality() >= 80 ? 1.25 : 1, base = j => kinds[s.ids[j]][2] * (s.meals[j] >= 10 ? 1.25 : 1), rate = () => s.ids.reduce((a, i, j) => a + base(j) * (s.full[j] >= 50 ? 1.5 : 1), 0) * boost(), cost = () => s.max === 5 ? 35 : 80 * 2 ** ((s.max - 8) / 3);
+function accrue() {
+    let now = Date.now(), dt = Math.min(28800, Math.max(0, (now - s.last) / 1000)), n = 0;
+    while (dt > 0) {
+        let step = s.shrimp && s.waste.length ? Math.min(dt, 4 - s.clean) : dt;
+        if (s.egg)
+            step = Math.min(step, s.egg.left);
+        s.full.forEach((v, j) => { n += boost() * base(j) * (step + .5 * Math.min(step, Math.max(0, (v - 50) * 6))) / 60; s.full[j] = Math.max(0, v - step / 6); });
+        dt -= step;
+        if (s.egg && (s.egg.left -= step) <= 0)
+            born();
+        if (s.shrimp && s.waste.length) {
+            s.clean += step;
+            if (s.clean >= 4) {
+                s.waste.shift();
+                s.clean = 0;
+            }
+        }
+    }
+    s.coins += n;
+    s.last = now;
+    return n;
+}
+
+function nursery() {
+    let p = parents(), n = Math.ceil(s.egg?.left || 0);
+    $('pair').disabled = !!s.egg || !p || s.ids.length >= s.max;
+    $('state').textContent = s.egg ? '孵化中 · 已占位 ' + Math.floor(n / 60) + ':' + String(n % 60).padStart(2, '0') : s.baby ? '新成员 #' + s.baby + ' 已出生 · 打开家谱查看' : s.ids.length >= s.max ? '鱼缸已满，请扩缸' : p ? '亲鱼 #' + (p[0] + 1) + ' × #' + (p[1] + 1) + ' · ' + (s.births ? '12 分钟' : '90 秒') : '养大两条同种鱼即可繁殖';
+    if ($('tree').open)
+        $('history').innerHTML = s.g.map((z, j) => '<p style="border-bottom:1px solid #306073;padding:10px"><b style="color:#ffdc96">#' + (j + 1) + ' ' + kinds[s.ids[j]][0] + ' G' + z[4] + ['', ' ✦ 遗传星辉', ' ✦ 星辉变异'][z[5]] + '</b>　' + (z[4] > 1 ? '双亲 #' + (z[6] + 1) + ' × #' + (z[7] + 1) : '初代') + '<br>' + ['原色', '暖霞', '冰蓝'][z[0]] + ' · ' + ['流线', '雪点', '环纹'][z[1]] + ' · ' + ['小巧', '匀称', '丰圆'][z[2]] + ' · ' + ['好奇', '合群', '害羞'][z[3]] + '</p>').reverse().join('');
+}
+$('pair').onclick = breed;
+$('showTree').onclick = () => { s.baby = 0; $('tree').showModal(); hud(); };
+let tm;
+function say(t) { $('tip').textContent = t; clearTimeout(tm); tm = setTimeout(() => $('tip').textContent = '拖动旋转　·　双指或滚轮缩放　·　轻点投喂', 5200); }
+function panel() {
+    $('reef').innerHTML = '<span id="stage"></span><button id="book">鱼群手册</button>' + (eco() ? '<button id="sweep">清理残饵</button>' + (s.shrimp ? '' : '<button id="buy">清洁虾 ◉ 20</button>') : '<button id="expand">首次扩缸 ◉ 35</button>');
+    $('book').onclick = () => { $('album').showModal(); hud(); };
+    if (!eco())
+        $('expand').onclick = () => { accrue(); if (s.coins < 35)
+            return say('珍珠不足，挂机也能积攒'); s.coins -= 35; s.max = 8; panel(); save(); hud(); say('生态解锁 · 保持水质可增产 25%'); };
+    else {
+        $('sweep').onclick = () => { accrue(); s.waste = []; save(); hud(); say('缸底已清理'); };
+        if (!s.shrimp)
+            $('buy').onclick = () => { accrue(); if (s.coins < 20)
+                return say('还需要 ' + Math.ceil(20 - s.coins) + ' 颗珍珠'); s.coins -= 20; s.shrimp = true; panel(); save(); hud(); say('清洁虾每 4 秒清理一粒残饵'); };
+    }
+}
+panel();
+function hud() {
+    nursery();
+    $('stage').innerHTML = (eco() ? '第二章 · 珊瑚湾　水质 ' + quality() + '%　残饵 ' + s.waste.length + '<br>' + (boost() > 1 ? '水质达标，产量 +25%' : '清理至水质 ≥ 80%，恢复增产') + (s.shrimp ? ' · 清洁虾在岗' : '') : '第一章 · 浅水湾　首次扩缸解锁生态<br>喂到半饱可增产，吃满 10 粒就长大') + '　·　饱腹 ' + Math.round(s.full.reduce((a, b) => a + b, 0) / s.ids.length) + '%';
+    if ($('album').open)
+        $('list').innerHTML = s.ids.map((i, j) => '<div style="color:' + kinds[i][3] + '">' + kinds[i][0] + ' #' + (j + 1) + '　' + ['好奇', '合群', '害羞'][s.g[j][3]] + ' · ' + (fish[j]?.mode || '巡游') + '　' + (s.meals[j] >= 10 ? '成鱼' : '成长 ' + s.meals[j] + '/10') + '　饱腹 ' + Math.round(s.full[j]) + '%<progress max="100" value="' + s.full[j] + '"></progress></div>').join('');
+    $('money').textContent = '◉ ' + Math.floor(s.coins) + ' 珍珠';
+    $('rate').textContent = '+' + Number(rate().toFixed(2)) + ' / 分钟';
+    $('cap').textContent = '鱼群 ' + s.ids.length + ' / ' + s.max + '　·　图鉴 ' + new Set(s.ids).size + '/5';
+    $('info').textContent = (saved ? '本机自动存档 · 离线收益最多 8 小时' : '存档不可用，请允许浏览器本地存储') + '　｜　' + (new Set(s.ids).size === 5 ? '图鉴已集齐！' : '下个目标 · 收集' + kinds.find((k, i) => !s.ids.includes(i))[0]);
+    $('wallet').textContent = '珍珠 ' + Math.floor(s.coins) + '　｜　容量 ' + s.ids.length + '/' + s.max;
+}
+let away = accrue();
+if (s.repair)
+    say('旧版基因已尝试修复，请核对家谱');
+save();
+hud();
+if (away >= 1)
+    say('欢迎回来！离线收获 ' + Math.floor(away) + ' 颗珍珠');
+setInterval(() => { accrue(); save(); hud(); }, 1000);
+for (let e of ['pagehide', 'visibilitychange'])
+    window.addEventListener(e, () => { let n = accrue(); if (n >= 1)
+        say('收获 ' + Math.floor(n) + ' 颗珍珠'); save(); hud(); });
+const fish = [], food = [], pop = [];
+s.ids.forEach(spawn);
+readyFish = true;
+function market() { hud(); $('items').replaceChildren(); [...kinds, ['扩缸 +3', cost()]].forEach(([name, price, r, color], i) => { if (i === 5 && s.max >= 20)
+    return; let b = document.createElement('button'); b.innerHTML = '<span style="color:' + (color || '#fff') + '">' + name + (r ? '　+' + r + '/分' : '') + '</span><b>◉ ' + price + '</b>'; b.onclick = () => { accrue(); if (i < 5 && s.ids.length + Number(!!s.egg) >= s.max)
+    return $('notice').textContent = '没有空位，孵化中的鱼卵也会占位。'; if (s.coins < price)
+    return $('notice').textContent = '还差 ' + Math.ceil(price - s.coins) + ' 颗珍珠'; s.coins -= price; if (i === 5) {
+    s.max += 3;
+    panel();
+}
+else {
+    insertFish(s, i);
+    spawn(i);
+} save(); market(); $('notice').textContent = name + ' · 已完成'; }; $('items').append(b); }); }
+$('shop').onclick = () => { market(); $('market').showModal(); };
+$('closeBtn').onclick = () => $('market').close();
+
+// Orthographic orbit camera. Y up, tank interior 8 x 4 x 4.
+const gl=c.getContext('webgl2',{alpha:true,antialias:true,premultipliedAlpha:true})
+if(!gl){$('tip').textContent='需要 WebGL 2，请开启浏览器硬件加速';throw Error('WebGL 2')}
+const program=gl.createProgram()
+function shader(type,src){
+ const sh=gl.createShader(type);gl.shaderSource(sh,'#version 300 es\n'+src);gl.compileShader(sh)
+ if(!gl.getShaderParameter(sh,gl.COMPILE_STATUS))throw Error(gl.getShaderInfoLog(sh))
+ gl.attachShader(program,sh)
+}
+shader(gl.VERTEX_SHADER,`precision highp float;
+layout(location=0) in vec3 pos;
+layout(location=1) in vec4 color;
+layout(location=2) in float kind;
+uniform vec4 cam;
+uniform vec4 view;
+uniform float time,night;
+out vec4 tint;
+out vec3 point;
+flat out float mat;
+void main(){
+ vec3 p=pos;
+ if(kind==2.) p.x+=.075*sin(time*1.45+p.x*2.+p.y*2.)*p.y;
+ if(kind==3.)p.y+=.026*sin(time*1.7+p.x*3.+p.z*2.);
+ point=p; mat=kind;
+ if(kind==7.){
+   vec2 uv=color.xy;
+   p+=vec3(cam.y,0.,-cam.x)*uv.x*color.z+vec3(-cam.x*cam.z,cam.w,-cam.y*cam.z)*uv.y*color.z;
+   point=vec3(uv,0.);
+ }
+ p.y-=1.8;
+ float d=p.x*cam.x+p.z*cam.y;
+ gl_Position=vec4((p.x*cam.y-p.z*cam.x)*view.x+view.z,(p.y*cam.w-d*cam.z)*view.y+view.w,-(d*cam.w+p.y*cam.z)*.09,1.);
+ vec3 rgb=color.rgb;
+ if(kind==1.)rgb=mix(rgb,rgb*1.42+vec3(.06,.08,.14),night);
+ else rgb*=mix(vec3(1.),vec3(.31,.46,.79),night);
+ if(kind==2.)rgb+=night*vec3(.03,.22,.19)*smoothstep(.4,2.,pos.y);
+ if(kind==4.) rgb=mix(color.rgb,vec3(.36,.7,1.),night);
+ tint=vec4(rgb,color.a);
+ if(kind==7.)tint=vec4(color.a>0.?vec3(.13,.94,.89):vec3(.78,.4,1.),abs(color.a)*night);
+}`)
+shader(gl.FRAGMENT_SHADER,`precision highp float;
+in vec4 tint;in vec3 point;flat in float mat;
+uniform float time,night;
+out vec4 outColor;
+void main(){
+ vec4 col=tint;
+ if(mat==7.)col.a*=max(0.,exp(-4.8*dot(point.xy,point.xy))-.01);
+ if(mat==3.||mat==5.){
+ vec2 v=point.xz*5.;
+ float w=sin(v.x+sin(v.y+time*.54))+sin(v.y*1.35+time*.7+sin(v.x*.77))+sin(v.x*.6+v.y*.7-time);
+ float sun=pow(max(0.,1.-abs(w)*.62),5.);
+ if(mat==3.)col.a+=sun*.14;
+ else col.rgb+=vec3(.12,.21,.17)*sun*(1.-night*.68);
+ }
+ if(mat==6.){float r=length(point.xz/vec2(5.2,3.4));col.a*=1.-smoothstep(.55,1.08,r);}
+ outColor=col;
+}`)
+gl.linkProgram(program);if(!gl.getProgramParameter(program,gl.LINK_STATUS))throw Error(gl.getProgramInfoLog(program));gl.useProgram(program)
+const loc=Object.fromEntries(['time','cam','view','night'].map(k=>[k,gl.getUniformLocation(program,k)]))
+const clamp=(x,a,b)=>Math.max(a,Math.min(b,x)),cos=Math.cos,TAU=Math.PI*2
+let az=.38,el=.29,zoom=1,px=0,py=0,night=false,auto=false,scaleX,scaleY
+let data=new Float32Array(4000000),count=0
+function tri(a,b,d,col,k=0,alpha=1){
+ const x=b[0]-a[0],y=b[1]-a[1],z=b[2]-a[2],l=d[0]-a[0],m=d[1]-a[1],n=d[2]-a[2]
+ const nx=y*n-z*m,ny=z*l-x*n,nz=x*m-y*l
+ const light=k===4||k===6?1:.59+.49*Math.abs((-.42*nx+.83*ny+.36*nz)/(Math.sqrt(nx*nx+ny*ny+nz*nz)||1))
+ const r=(col>>16)*light/255,g=(col>>8&255)*light/255,v=(col&255)*light/255
+ for(let j=0;j<3;j++){
+ const p=j===0?a:j===1?b:d
+ data[count++]=p[0];data[count++]=p[1];data[count++]=p[2];data[count++]=r;data[count++]=g;data[count++]=v;data[count++]=alpha;data[count++]=k
+ }
+}
+function quad(a,b,d,e,...args){tri(a,b,d,...args);tri(d,e,a,...args)}
+function box(x,y,z,w,h,d,col,k=0,opacity=1){
+ const p=Array.from({length:8},(_,i)=>[x+(i&1?w:-w)/2,y+(i&2?h:-h)/2,z+(i&4?d:-d)/2])
+ for(const [a,b,u,v] of [[0,1,3,2],[4,5,7,6],[0,4,6,2],[1,5,7,3],[0,1,5,4],[2,3,7,6]])quad(p[a],p[b],p[u],p[v],col,k,opacity)
+}
+function stone(x,y,z,w,h,d,col,k=0,N=6){
+ let mid=[],top=[]
+ for(let i=0;i<N;i++){let a=TAU*i/N
+ mid.push([x+w*cos(a),y,z+d*sin(a)])
+ top.push([x+w*.68*cos(a+.25),y+h*.69,z+d*.68*sin(a+.25)])}
+ for(let i=0;i<N;i++){let j=(i+1)%N
+ tri(mid[i],mid[j],[x,y-h,z],col,k);quad(mid[i],mid[j],top[j],top[i],col,k)
+ tri(top[i],top[j],[x+w*.1,y+h,z],col,k)}
+}
+function batch(fixed=false){
+ const buf=gl.createBuffer(),vao=gl.createVertexArray()
+ gl.bindVertexArray(vao);gl.bindBuffer(gl.ARRAY_BUFFER,buf)
+ for(let i=0;i<3;i++){gl.enableVertexAttribArray(i);gl.vertexAttribPointer(i,[3,4,1][i],gl.FLOAT,false,32,[0,12,28][i])}
+ const len=count
+ if(fixed)gl.bufferData(gl.ARRAY_BUFFER,data.subarray(0,len),gl.STATIC_DRAW)
+ count=0
+ return ()=>{gl.bindVertexArray(vao)
+ if(!fixed){gl.bindBuffer(gl.ARRAY_BUFFER,buf);gl.bufferData(gl.ARRAY_BUFFER,data.subarray(0,count),gl.DYNAMIC_DRAW)}
+ gl.drawArrays(gl.TRIANGLES,0,(fixed?len:count)/8);count=0}
+}
+gl.enable(gl.DEPTH_TEST);gl.enable(gl.BLEND);gl.blendFuncSeparate(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA,gl.ONE,gl.ONE_MINUS_SRC_ALPHA)
+
+let seed=741
+function roll(){seed=(seed*16807)%2147483647;return seed/2147483647}
+const pick=list=>list[Math.floor(roll()*list.length)]
+quad([-6,-.74,-5],[6,-.74,-5],[6,-.74,5],[-6,-.74,5],0x001323,6,.65)
+const shadow=batch(true)
+for(const [y,w,h,d,col] of [[-.55,8.15,.14,4.16,0x352d38],[-.37,8.42,.28,4.42,0xb36b43],[-.21,8.44,.055,4.44,0xffce77],[-.13,8.32,.12,4.32,0x59392f],[.01,8.06,.19,4.06,0xe2ae78]])box(0,y,0,w,h,d,col)
+for(let side of [-1,1]){
+ box(0,-.364,side*2.22,1.53,.23,.036,0x153943)
+ for(let i=-2;i<=2;i++)box(i*.16,-.36,side*2.244,.054,.17-.05*Math.abs(i),.025,0xffdd86,1)
+}
+function ground(x,z){return .17+.18*(x/4)**4+.057*sin(x*2+z)*sin(z*2)+.08*(z/2)**2}
+for(let i=0;i<40;i++)for(let j=0;j<20;j++){
+ let x=i*.2-4,z=j*.2-2
+ let [a,b,d,e]=[[x,z],[x+.2,z],[x+.2,z+.2],[x,z+.2]].map(([u,v])=>[u,ground(u,v),v])
+ const sand=pick([0xfce0ac,0xfde3b0,0xf3d39d,0xffdfa4])
+ quad(a,b,d,e,sand,5)
+ for(let [u,v] of [[a,b],[b,d],[d,e],[e,a]])if(u[0]===v[0]&&Math.abs(u[0])>=3.999||u[2]===v[2]&&Math.abs(u[2])>=1.999)quad(u,v,[v[0],0,v[2]],[u[0],0,u[2]],0xd9ad79)
+}
+for(let n=0;n<205;n++){let x=roll()*7.8-3.9,z=roll()*3.8-1.9,r=roll()**3*.11+.018;stone(x,ground(x,z),z,r,r*.62,r*.76,pick([0x977f70,0xfbf4d4,0xffad79,0x5b8888,0xd3a773]),0,4)}
+// Ruined moon gate with luminous keystones
+for(let j=0;j<22;j++){
+ const a=j*TAU/22,x=-1.42+.95*cos(a),y=1.39+.95*sin(a)
+ const ring=(angle,r,z)=>[-1.42+cos(angle)*r,1.39+sin(angle)*r,z]
+ for(let z of [-1.48,-1.14]){
+ let u=a-.137,v=a+.137
+ quad(ring(u,.79,z),ring(v,.79,z),ring(v,1.12,z),ring(u,1.12,z),pick([0x608594,0x759799,0x527383]))
+ for(let r of [.79,1.12])quad(ring(u,r,z),ring(v,r,z),ring(v,r,-1.31),ring(u,r,-1.31),0x779b9b)
+ quad(ring(u,.79,z),ring(u,1.12,z),ring(u,1.12,-1.31),ring(u,.79,-1.31),0x3a556e)
+ if(j%2===0)stone(x,y,z,.055,.061,.04,0x99ffea,1,4)
+ }}
+for(let x of [1.08,1.76,2.43]){
+ let h=x===1.76?1.42:.92
+ box(x,h/2+.25,-1.47,.31,h,.31,0x729397);box(x,h+.24,-1.47,.46,.14,.45,0x99bab0)
+ box(x,h+.33,-1.47,.39,.075,.4,0x69c794,2)
+}
+function leaves(x,y,z,h,col){
+ for(let i=0;i<8;i++){
+ const a=i*2.4,H=h*(.46+.6*roll()),D=h*(.12+roll()*.32),w=.04+h*.048
+ const p=(r,b)=>[x+cos(a)*D*r*r+b*sin(a),y+r*H,z+sin(a)*D*r*r-b*cos(a)]
+ let b=p(0,0),l=p(.51,w),m=p(.57,0),r=p(.51,-w),v=p(1,0)
+ tri(b,l,m,col,2);tri(b,m,r,col,2);tri(m,l,v,col,2);tri(m,r,v,col,2)
+ }}
+for(let side of [-1,1]){
+ for(let n=0;n<13;n++){
+ let x=side*(2.57+roll()*1.02),z=roll()*2.82-1.47,r=.18+roll()*.52,h=r*(.6+roll()*1.45)
+ stone(x,.32,z,r,h,r*.84,pick([0x375068,0x50717c,0x485071,0x63767d]))
+ if(n%2)stone(x,.32+h*.78,z,r*.74,h*.28,r*.68,0x69b878,2)
+ }
+ for(let n=0;n<18;n++){let x=side*(2.65+roll()*1.03),z=-1.57+roll()*3.12;leaves(x,.33,z,z<-.15?1.5+roll()*1.58:.6+roll()*.91,pick([0x31c4aa,0x1b9e88,0x71da84,0x118780,0x56c796]))}
+ for(let n=0;n<16;n++){
+ let x=side*(1.88+roll()*1.7),z=1+roll()*.61,h=.17+roll()*.62
+ stone(x,.28+h*.4,z,.041,h*.61,.044,0xff786e,2,4)
+ stone(x,.27+h,z,.092,.128,.083,pick([0xff9483,0xffb683,0xff72ab]),1,5)
+ }
+ for(let n=0;n<7;n++){let x=side*(2.06+roll()*.4),z=.1+roll()*.5,r=.085+roll()*.13
+ stone(x,.46,z,r,.45+roll()*.68,r,side>0?0xb496ff:0x63f4ed,1,5)}
+}
+for(let n=0;n<31;n++){
+ let x=roll()*6-3,z=roll()<.5?1.72:-1.72
+ leaves(x,ground(x,z)-.01,z,.15+roll()*(z<0?.82:.24),pick([0x46bd98,0x8ace75,0x778bc5]))
+}
+const solid=batch(true)
+for(let x of [-4,4])for(let z of [-2,2]){
+ box(x,2.13,z,.022,4.26,.022,0xb2fff9,4,.39)
+ if(x===4)box(0,4.24,z,8,.036,.035,0xa3eeec,4,.53)
+ if(z===2)box(x,4.24,0,.036,.036,4,0xadf8ef,4,.53)
+}
+for(let sign of [-1,1]){
+ let x=sign*4,z=sign*2
+ quad([-4,.1,z],[4,.1,z],[4,4.24,z],[-4,4.24,z],0x6ddfeb,4,.06)
+ quad([x,.1,-2],[x,.1,2],[x,4.24,2],[x,4.24,-2],0x42cae4,4,.095)
+ box(0,3.97,z,8,.03,.02,0xaffaf0,4,.33);box(x,3.97,0,.02,.03,4,0xaffaf0,4,.33)
+}
+for(let i=0;i<40;i++)for(let j=0;j<20;j++){let x=i*.2-4,z=j*.2-2
+quad([x,3.97,z],[x+.2,3.97,z],[x+.2,3.97,z+.2],[x,3.97,z+.2],0x53e7e5,3,.24)}
+const glass=batch(true),moving=batch()
+function halo(x,y,z,r,intensity){
+ for(const [a,b] of [[-1,-1],[1,-1],[1,1],[1,1],[-1,1],[-1,-1]]){
+  data.set([x,y,z,a,b,r,intensity,7],count);count+=8
+ }
+}
+for(let i=0;i<22;i+=2)halo(-1.42+.95*cos(i*TAU/22),1.39+.95*sin(i*TAU/22),-1.31,.45,.53)
+halo(-2.25,1.1,.36,1.69,.58)
+halo(2.25,1.1,.36,1.82,-.72)
+for(let i=0;i<48;i++)halo(roll()*7-3.5,.6+roll()*2.8,roll()*3-1.5,.12,i%2?.48:-.51)
+const glows=batch(true)
+
+function spawn(i){
+ const j=fish.length
+ fish.push({i,j,x:((j*2.1+1.7)%5)-2.5,y:1.78+(j*1.13)%1.68,z:sin(j*4.8)*.91+.31,heading:j%2?2.96:.34,mode:'结伴',vx:0,vy:0,vz:0,p:j*2.47})
+}
+const bodies=[
+ [1,.23,.21,0x21eadf,0x087790],
+ [.85,.34,.24,0xff7a27,0xbc3921],
+ [.84,.45,.16,0xe88cff,0x7a48e6],
+ [.78,.49,.19,0xffdd40,0xe67c18],
+ [1.28,.33,.34,0x61acff,0x364da0]]
+function model(f,t){
+ const {i,j,x,y,z}=f,gene=s.g[j], [L,H,W,first,fin]=bodies[i]
+ const u=(s.meals[j]>=10?1.16:gene[4]===1?.95:.68)*[.92,1,1.07][gene[2]]
+ const body=gene[5]?0xffeb85:gene[0]===0?first:gene[0]===1?[0xffac88,0xff9934,0xff95bb,0xffbc46,0xc68aff][i]:[0x55e2ff,0xff7453,0xbfa0ff,0xfff87c,0x76ddff][i]
+ const ca=cos(f.heading),sa=sin(f.heading),tilt=clamp(f.vy*.38,-.64,.64),ct=cos(tilt),st=sin(tilt)
+ const beat=sin(t*(f.mode==='睡觉'?2:8)+f.p)
+ function at(a,b,d){
+  d+=Math.max(0,-a-.07)**1.6*beat*.55
+  const v=(a*L*ct-b*H*st)*u
+  return [x+ca*v-sa*d*u,y+(b*H*ct+a*L*st)*u,z+sa*v+ca*d*u]
+ }
+ function finTri(a,b,d,col=fin){tri(at(...a),at(...b),at(...d),col,1)}
+ const rings=[[-.47,.17],[-.3,.47],[-.22,.68],[-.11,.88],[.03,1],[.15,.96],[.24,.81],[.32,.56],[.40,.09]].map(([a,b])=>Array.from({length:8},(_,n)=>at(a,b*cos(n*TAU/8),b*W*sin(n*TAU/8))))
+ for(let m=0;m<8;m++)for(let n=0;n<8;n++){
+ let l=(n+1)%8,col=(n===3||n===4)?0xfff0cd:body
+ if(i===0&&(n===1||n===6))col=0xdcfff4
+ if(i===1&&[1,3,5].includes(m))col=0xfff9e9
+ if(i===3&&m===5)col=0x694446
+ if(i===4&&n>=2&&n<=5)col=0xdeffff
+ if(gene[1]===2&&m===2)col=fin
+ quad(rings[m][n],rings[m][l],rings[m+1][l],rings[m+1][n],col,1)
+ }
+ for(let side of [-1,1]){
+ const eye=at(.243,.21,side*W*.83),pupil=at(.25,.23,side*W*.94)
+ stone(...eye,.056*u,.056*u,.056*u,0xfff8e4,1,6)
+ stone(...pupil,.041*u,.043*u,.041*u,0x071632,0,6)
+ stone(...at(.263,.29,side*W*1.08),.014,.014,.014,0xffffff,1,4)
+ finTri([.09,-.12,side*W],[-.18,-.57+beat*.18,side*W*1.64],[-.12,.09,side*W],fin)
+ if(gene[1]===1)for(let a of [-.155,.045])stone(...at(a,.3,side*W*(a<0?.79:.97)),.023,.023,.023,0xffefd2,1,4)
+ if(i===4)finTri([-.42,0,0],[-.74,.04,.39*side],[-.61,0,0],body)
+ else finTri([-.39,0,0],[-.74,side*(i===2?1.41:.92),0],[-.65,0,0],side<0?body:fin)
+ }
+ finTri([.12,.81,0],[-.27,i===2?1.98:1.32,0],[-.27,.42,0])
+ if(i===2||i===3)finTri([.12,-.78,0],[-.29,i===2?-1.84:-1.16,0],[-.3,-.35,0])
+ if(gene[5])stone(x,y+.59,z,.05,.12,.05,0xffe884,1,4)
+}
+let wake=0,hover=null
+function swim3(f,t,dt){
+ let x,y,z,speed=.85,d=Infinity,target
+ if(s.full[f.j]<90)for(const p of food){
+  let r=Math.hypot(f.x-p.x,f.y-p.y,f.z-p.z)
+  if(r<d){d=r;target=p}}
+ const trait=s.g[f.j][3]
+ if(target){
+  f.mode='追食';({x,y,z}=target);speed=2.18
+  if(d<.31){food.splice(food.indexOf(target),1);accrue();s.meals[f.j]++;s.full[f.j]=Math.min(100,s.full[f.j]+20);hud()}
+ }else if(night&&t>wake){
+  x=(f.j%2?1:-1)*(1.24+(f.j%4)*.35);y=.76+.23*(f.j%5);z=.3+.66*sin(f.p);speed=.6;f.mode='睡觉'
+ }else if(hover&&t-hover.t<2.2&&trait!==2){
+  x=hover.x+cos(f.p)*.63;z=hover.z+sin(f.p)*.63;y=2.45+.25*sin(f.p);speed=1.28;f.mode='好奇'
+ }else if((t+f.j*6)%36>(trait===2?24:31)){
+  x=f.j%2?-2.58:2.58;y=1.48+.45*cos(t+f.p);z=.75;f.mode='钻水草'
+ }else{
+  f.mode='结伴';x=2.27*sin(t*.33+f.p*.38)+.58*cos(f.p+t*.7);z=1.07*cos(t*.42+f.p)+.18;y=2.34+.78*sin(t*.57+f.p)+.27*cos(f.p+t*.82)
+ }
+ let a=x-f.x,b=y-f.y,h=z-f.z,r=Math.hypot(a,b,h)||1,k=Math.min(speed/r,target?5:1.25)
+ a*=k;b*=k;h*=k
+ for(let o of fish)if(o!==f){
+  let dx=f.x-o.x,dy=f.y-o.y,dz=f.z-o.z,l=Math.hypot(dx,dy,dz)||.001
+  if(l<.84){let q=(.84-l)/l*(target?.47:1.7);a+=dx*q;b+=dy*q;h+=dz*q}}
+ let blend=1-Math.exp(-dt*4)
+ f.vx+=(a-f.vx)*blend;f.vy+=(b-f.vy)*blend;f.vz+=(h-f.vz)*blend
+ if(Math.hypot(f.vx,f.vz)>.08){let diff=Math.atan2(f.vz,f.vx)-f.heading;f.heading+=clamp(Math.atan2(sin(diff),cos(diff)),-dt*4,dt*4)}
+ f.x=clamp(f.x+dt*f.vx,-3.2,3.2);f.z=clamp(f.z+dt*f.vz,-1.39,1.39);f.y=clamp(f.y+dt*f.vy,.7,3.58)
+ model(f,t)
+}
+function actors(t,dt){
+ for(let j=food.length-1;j>=0;j--){let p=food[j];p.y-=dt*.205
+ if(p.y<=ground(p.x,p.z)+.05){food.splice(j,1);if(eco()&&s.waste.length<25)s.waste.push((p.x+4)*67.5)}
+ else stone(p.x,p.y,p.z,.06,.06,.06,0xffbb45,1,4)}
+ for(let v of s.waste){let x=v/67.5-4;stone(x,ground(x,.7)+.04,.7,.065,.05,.06,0xd86638)}
+ if(s.shrimp){let x=s.waste.length?s.waste[0]/67.5-4:sin(t*.51)*1.6
+ for(let j=0;j<7;j++)stone(x+j*.07,.46+.09*sin(j*.66),.7,.09,.093,.08,j%2?0xff7b64:0xffeed1,1,5)}
+ if(s.egg)stone(-.86,.46,1.22,.16,.23,.16,0xffedaa,1)
+ for(let i=0;i<66;i++){let y=(i*.773+t*(.18+(i%8)*.058))%3.68+.24,x=(i%2?1:-1)*(1.77+1.36*sin(i*2.35)+.1*sin(t+i)),r=.013+i%5*.006
+ stone(x,y,1.29*sin(i*58),r,r,r,night?0xccafff:0xbafaff,1,4)}
+ for(let f of fish)swim3(f,t,dt)
+}
+
+let drag=null,clock=0,prev=-1,frames=0,stamp=0
+function feed(x=0,z=0){
+ wake=clock+15;if(food.length>95)food.splice(0,5)
+ for(let j=-2;j<=2;j++)food.push({x:clamp(x+j*.19,-3.16,3.16),z:clamp(z+sin(j)*.17,-1.37,1.37),y:3.78+rand()*.11})
+ say('鱼粮已撒下 · 吃饱的小鱼会停口')
+}
+function point(e){
+ const r=c.getBoundingClientRect(),u=(2*(e.clientX-r.left)/r.width-1-px)/scaleX,v=(1-2*(e.clientY-r.top)/r.height-py)/scaleY
+ const near=el>.12?clamp((2.17*cos(el)-v)/sin(el),-4,4):0
+ return {x:clamp(u*cos(az)+near*sin(az),-3.15,3.15),z:clamp(-u*sin(az)+near*cos(az),-1.34,1.34),t:clock}
+}
+function orbit(on){auto=on;$('orbit').textContent=auto?'暂停':'环绕'}
+c.oncontextmenu=e=>e.preventDefault()
+const touches=new Map()
+let pinch=null
+function contact(){
+ const [a,b]=[...touches.values()]
+ return {x:(a.x+b.x)/2,y:(a.y+b.y)/2,d:Math.max(4,Math.hypot(a.x-b.x,a.y-b.y))}
+}
+function rebase(){
+ if(touches.size>=2)pinch={...contact(),px,py,zoom}
+ else{
+  pinch=null
+  const [p]=touches.values()
+  drag=p?{...p,az,el,px,py,moved:true}:null
+ }
+}
+c.onpointerdown=e=>{
+ if(!scaleX)return
+ c.setPointerCapture(e.pointerId)
+ const p={x:e.clientX,y:e.clientY,b:e.button}
+ touches.set(e.pointerId,p);hover=null;orbit(false)
+ if(touches.size===1)drag={...p,az,el,px,py}
+ else rebase()
+}
+c.onpointermove=e=>{
+ if(!touches.has(e.pointerId)){if(e.pointerType==='mouse'&&!drag&&scaleX)hover=point(e);return}
+ Object.assign(touches.get(e.pointerId),{x:e.clientX,y:e.clientY})
+ if(pinch){
+  const p=contact()
+  zoom=clamp(pinch.zoom*p.d/pinch.d,.62,3)
+  const k=zoom/pinch.zoom, r=c.getBoundingClientRect()
+  px=clamp(pinch.px*k+(1-k)*((pinch.x-r.left)*2/r.width-1)+(p.x-pinch.x)*2/r.width,-1,1)
+  py=clamp(pinch.py*k+(1-k)*(1-(pinch.y-r.top)*2/r.height)-(p.y-pinch.y)*2/r.height,-1,1)
+  return
+ }
+ const dx=e.clientX-drag.x,dy=e.clientY-drag.y
+ if(!drag.moved&&Math.hypot(dx,dy)<(e.pointerType==='touch'?8:4))return
+ drag.moved=true
+ if(drag.b===2){px=clamp(drag.px+dx*2/c.clientWidth,-1,1);py=clamp(drag.py-dy*2/c.clientHeight,-1,1)}
+ else{az=drag.az-dx*.009;el=clamp(drag.el+dy*.008,-.14,1.54)}
+}
+function endGesture(e){
+ if(!touches.delete(e.pointerId))return
+ if(e.type==='pointerup'&&!pinch&&drag&&!drag.moved&&drag.b===0&&Math.hypot(e.clientX-drag.x,e.clientY-drag.y)<9){const p=point(e);feed(p.x,p.z)}
+ rebase()
+}
+c.onpointerup=c.onpointercancel=c.onlostpointercapture=endGesture
+c.onpointerleave=()=>hover=null
+window.addEventListener('blur',()=>{touches.clear();rebase()})
+c.onwheel=e=>{e.preventDefault();zoom=clamp(zoom*Math.exp(-e.deltaY*.001),.62,3)}
+$('reset').onclick=()=>{az=.38;el=.29;zoom=1;px=py=0;orbit(false)}
+$('orbit').onclick=()=>orbit(!auto)
+$('feed').onclick=()=>feed()
+$('moon').onclick=()=>{night=!night;wake=0;document.body.classList.toggle('night',night);$('phase').textContent=night?'月下 · 星辉':'浅海 · 日光';$('moon').textContent=night?'☀ 白天　N':'☾ 夜间　N'}
+$('view').onclick=$('back').onclick=()=>document.body.classList.toggle('quiet')
+onkeydown=e=>{
+ if(document.querySelector('dialog[open]')||e.repeat||e.target.tagName==='SELECT')return
+ const k=e.key.toLowerCase()
+ if(k==='escape'&&document.body.classList.contains('quiet'))$('view').click()
+ if(k===' '){e.preventDefault();$('orbit').click()}
+ if(k==='v')$('view').click()
+ if(k==='n')$('moon').click()
+ if(k==='f')feed()
+}
+function render(ms){
+ requestAnimationFrame(render)
+ const fps=+$('qualityMode').value
+ if(document.hidden||ms-prev<1000/fps-1.2)return
+ const dt=Math.min(.065,(ms-prev)/1000)
+ prev=ms;clock+=dt;if(auto)az+=dt*.18
+ const w=c.clientWidth,h=c.clientHeight,dpr=Math.min(devicePixelRatio,matchMedia("(pointer:coarse)").matches?(fps===15?.8:fps===30?1.4:2):fps===15?.72:fps===30?1:1.5)
+ if(!w||!h)return
+ if(c.width!==Math.round(w*dpr)||c.height!==Math.round(h*dpr)){c.width=Math.round(w*dpr);c.height=Math.round(h*dpr);gl.viewport(0,0,c.width,c.height)}
+ const projected=5.1*cos(el)+9.58*Math.abs(sin(el))
+ let size=zoom*Math.min(w/10.55,h/Math.max(7.65,projected*1.13))
+ scaleX=2*size/w;scaleY=2*size/h
+ gl.uniform4f(loc.cam,sin(az),cos(az),sin(el),cos(el));gl.uniform4f(loc.view,scaleX,scaleY,px,py)
+ gl.uniform1f(loc.time,clock);gl.uniform1f(loc.night,night?1:0)
+ gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT)
+ gl.depthMask(false);shadow();gl.depthMask(true);solid()
+ actors(clock,dt);moving();gl.depthMask(false);glass()
+ if(night){
+  gl.disable(gl.DEPTH_TEST);gl.blendFuncSeparate(gl.SRC_ALPHA,gl.ONE,gl.ONE,gl.ONE_MINUS_SRC_ALPHA)
+  glows();gl.enable(gl.DEPTH_TEST);gl.blendFuncSeparate(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA,gl.ONE,gl.ONE_MINUS_SRC_ALPHA)
+ }
+ gl.depthMask(true)
+ frames++
+ if(ms-stamp>=1000){$('fps').textContent=Math.round(frames*1000/(ms-stamp))+' FPS';frames=0;stamp=ms}
+}
+requestAnimationFrame(render)
+</script></html>
