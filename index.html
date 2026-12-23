@@ -1,4 +1,4 @@
-<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#08171f"><title>幻光湾 · 潮汐小筑</title><style>
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#08171f"><title>海边小筑 · 潮汐小筑</title><style>
 
 *{box-sizing:border-box}
 body{margin:0;background:#041223;color:#ddfbff;font:15px "Microsoft YaHei",sans-serif}
@@ -107,17 +107,85 @@ body.quiet section,body.quiet canvas{height:100dvh}body.quiet #back{opacity:.75;
  .tools button,.tools select{font-size:13px;padding:4px}
 }
 @media(pointer:coarse){.kbd{display:none}button{touch-action:manipulation}}
+#desk{width:min(540px,95vw);padding:0 16px 16px}#desk>.row{position:sticky;top:0;background:#092339;padding:12px 0;z-index:1}
+#cards article{background:#0e3041;border-radius:14px;margin:10px 0;padding:13px;line-height:1.7;overflow-wrap:anywhere}
+#cards button{font-size:13px;padding:8px;margin:5px 5px 0 0}#cards b{color:#9af3d6}#cards p{margin:5px 0}#notice{color:#ffdf96;margin:0;position:sticky;top:64px;background:#092339}
+#town{background:linear-gradient(120deg,#215665,#253c57)}#switch{max-width:110px}
+#cards .coast{background:linear-gradient(165deg,#f2bb94 0%,#bb7880 45%,#305e70 46%,#0b3846);padding:30px 14px 12px;text-shadow:0 1px 4px #082234}
+#rename{width:min(360px,92vw)}
+#fishName{display:block;width:100%;background:#071c29;color:#efffff;font:inherit;font-size:16px;border:1px solid #50818d;border-radius:10px;margin-top:16px;padding:12px}
+#fishName:focus{outline:2px solid #94ecd1}
+#rename button[type=submit]{background:#94ecd1;color:#073339}
 </style>
-<main><header><div><h1>潮汐小筑</h1><small>TIDEPOOL　/　07</small></div><nav><strong id="money"></strong><small id="rate"></small><button id="storage">存档管理</button></nav></header>
-<div class="grid"><section><canvas id="tank"></canvas><aside><b>幻光湾</b><br><span id="phase">浅海 · 日光</span></aside>
+<main><header><div><h1>潮汐小筑</h1><button id="home">小屋</button><small>TIDEPOOL　/　08</small></div><nav><strong id="money"></strong><small id="rate"></small><button id="storage">存档管理</button></nav></header>
+<div class="grid"><section><canvas id="tank"></canvas><aside><b id="place">幻光湾</b><br><span id="phase">浅海 · 日光</span></aside>
 <div class="tools"><button id="orbit">环绕</button><button id="reset">复位</button><select aria-label="画质" id="qualityMode"><option value="30">标准 30</option><option value="15">节能 15</option><option value="60">高清 60</option></select></div>
-<div id="tip">拖动旋转　·　双指或滚轮缩放　·　轻点投喂</div><div id="fps"></div></section>
-<div class="panel"><div class="row"><h2>我的鱼缸</h2><span id="cap"></span></div><button id="feed">撒鱼粮<span class="kbd">　F</span></button><div id="reef"></div><button id="shop">鱼市与扩缸</button><hr>
-<h2>育幼室</h2><span id="state"></span><div class="row"><button id="showTree">家谱</button><button id="pair">开始孵化</button></div><hr>
+<div id="tip">拖动旋转　·　双指或滚轮缩放　·　点鱼查看 · 空处投喂</div><div id="fps"></div></section>
+<div class="panel"><div class="row"><h2>我的鱼缸</h2><span id="cap"></span></div><button id="feed">撒鱼粮<span class="kbd">　F</span></button><div id="reef"><span id="stage"></span><button id="book">我的鱼群</button><button id="gear">设备补给</button></div>
+<div class="row"><button id="shop">鱼市扩缸</button><button id="atlas">收藏图鉴</button></div><hr>
+<div class="row"><h2>繁殖缸</h2><button id="switch">切换鱼缸</button></div><span id="state"></span>
+<div class="row"><button id="showTree">家谱</button><button id="pair">挑选亲鱼</button></div><hr>
+<button id="town">海边小镇　·　打工与出海</button>
 <div class="row"><button id="moon">☾ 夜间　N</button><button id="view">纯观赏<span class="kbd">　V</span></button></div>
 <p id="info"></p></div></div><button id="back">退出观赏</button></main>
-<dialog id="tree"><button onclick="this.closest('dialog').close()">关闭</button><p>同种成鱼可繁殖，每枚卵占一个位置。首枚90秒，之后12分钟。每次有2%概率出现星辉变异。</p><div id="history"></div></dialog><dialog id="files"><div class="row"><b>存档管理</b><button onclick="this.closest('dialog').close()">关闭 ×</button></div><p id="storageNote"></p><p>更换文件路径或浏览器前先导出。导入会替换当前鱼缸，旧版本存档保持不变。</p><div class="row"><button id="out">导出 JSON</button><button id="in">导入 JSON</button><input hidden type="file" id="pick" accept=".json"></div></dialog><dialog id="album"><div class="row"><b>鱼群手册</b><button onclick="$('album').close()">关闭 ×</button></div><p>饱腹度达到 50% 时，这条鱼的产量增加 50%。达到 90% 就会停口，每分钟消耗 10%。累计吃下 10 粒长成成鱼，永久增产 25%。</p><div id="list"></div></dialog><dialog id="market"><div class="row"><b>港湾鱼市</b><button id="closeBtn">关闭 ×</button></div><p id="wallet"></p><div id="items"></div><p id="notice">鱼会持续产出珍珠，不喂食也不会死亡。</p></dialog>
-<script>function founder(j) { return [j % 3, j % 3, (j + 1) % 3, j % 3, 1, 0, -1, -1]; }
+<style>
+#cottage{padding:0;overflow:hidden;width:min(900px,96vw,142dvh);background:#183044}
+#cottage svg{display:block;width:100%}
+#cottage button{position:absolute;transform:translate(-50%,-50%);background:#102e42ec;color:#fff5d9;border-color:#fcdfaa88;white-space:nowrap;box-shadow:0 4px 12px #25123155;font-size:clamp(12px,2vw,16px);padding:5px 9px}
+#cottage button:hover{background:#22646a}
+#cottage .exit{right:2%;top:3%;transform:none}
+#home{padding:6px 8px;font-size:13px;color:#ffe1a5}
+@media(max-width:520px){#cottage svg{height:80vw}#cottage button{min-height:34px;padding:4px 6px}header nav{gap:3px}header>div{gap:2px}#home{padding:5px}}
+</style>
+<dialog id="cottage" aria-label="海边小屋">
+<svg viewBox="0 0 900 500" preserveAspectRatio="none" aria-hidden="true">
+<defs>
+<linearGradient id="sky" x2="0" y2="1"><stop stop-color="#7bb8ce"/><stop offset="1" stop-color="#ffe4bb"/></linearGradient>
+<linearGradient id="wall" x2="1" y2=".4"><stop stop-color="#755668"/><stop offset=".5" stop-color="#ecb782"/><stop offset="1" stop-color="#b2715b"/></linearGradient>
+<linearGradient id="sea" x2=".2" y2="1"><stop stop-color="#42dadd"/><stop offset="1" stop-color="#205273"/></linearGradient>
+<g id="glass"><rect width="220" height="125" rx="5" fill="url(#sea)" stroke="#ffe2b4" stroke-width="7"/>
+<path d="M0 107Q46 89 82 108T220 98V125H0" fill="#e4ae74"/>
+<path d="M20 110Q0 35 26 69L33 95Q42 30 53 61L39 108M165 105Q159 53 179 92Q189 35 194 55L188 93Q214 60 202 103" fill="#74ddab"/>
+<path d="M53 33l16 9q20-21 43 0-16 20-43 4l-16 9z" fill="#ffbe67"/>
+<path d="M177 59l-16 9q-20-21-43 0 16 20 43 4l16 9z" fill="#ffeffe"/>
+<path d="M6 6H70L23 92H6M85 6H95L35 112H25" fill="#fff" opacity=".18"/></g>
+</defs>
+<rect width="900" height="500" fill="url(#wall)"/>
+<path d="M0 390H900V500H0" fill="#995644"/><path d="M0 439H900M0 484H900M120 390L40 500M400 390L380 500M700 390L780 500" stroke="#633d40" stroke-width="4"/>
+<rect x="240" y="27" width="405" height="225" rx="8" fill="url(#sky)" stroke="#663f40" stroke-width="16"/>
+<circle cx="520" cy="117" r="40" fill="#fff3bd"/><path d="M240 157Q320 74 400 150L520 163Q601 99 645 124V185H240" fill="#568b93"/>
+<path d="M240 157H645V245H240" fill="#409aad"/><path d="M480 166H558M506 177H567M329 189H402M280 170H321" stroke="#ffe6aa" stroke-width="5"/>
+<path d="M372 31V244M548 31V244M240 102H646" stroke="#f5ce9c" stroke-width="10"/>
+<path d="M204 18H304L263 135L288 262H204M677 18H590L638 135L605 262H677" fill="#327477"/>
+<rect x="707" y="74" width="159" height="328" rx="10" fill="#633d40"/>
+<rect x="719" y="87" width="135" height="304" fill="#247078"/>
+<circle cx="787" cy="168" r="44" fill="url(#sky)" stroke="#eab272" stroke-width="9"/>
+<circle cx="830" cy="266" r="8" fill="#ffc97e"/>
+<path d="M24 127H184M24 201H184" stroke="#59353b" stroke-width="14"/>
+<path d="M47 71V120M94 62V120M151 81V120M62 149V194M119 140V194" stroke="#f1ba7d" stroke-width="25"/>
+<path d="M69 80V120M118 68L130 120M85 140V194M145 153V194" stroke="#387078" stroke-width="18"/>
+<rect x="33" y="340" width="629" height="87" rx="6" fill="#694042"/><rect x="18" y="325" width="657" height="22" fill="#f6b16e"/>
+<path d="M51 359H646V410H51" fill="#ac674d"/><path d="M230 359V410M468 359V410" stroke="#694042" stroke-width="5"/>
+<rect x="50" y="244" width="125" height="70" rx="5" fill="#376282" stroke="#26384a" stroke-width="8"/><path d="M40 320H185" stroke="#ece1bf" stroke-width="9"/>
+<use href="#glass" x="212" y="195"/><use href="#glass" transform="translate(473 228) scale(.74)"/>
+<path d="M298 500L349 447H682L762 500" fill="#25818a"/><path d="M311 496H746M340 460H700" stroke="#e1c78d" stroke-width="7"/>
+</svg>
+<button class="exit" onclick="this.parentElement.close()">返回 ×</button>
+<button style="left:12%;top:30%" data-go="atlas">图鉴</button>
+<button style="left:12%;top:62%" data-go="shop">鱼市</button>
+<button style="left:36%;top:60%" data-go="main">主缸</button>
+<button style="left:61%;top:60%" data-go="nursery">繁殖缸</button>
+<button style="left:87%;top:48%" data-go="town">去码头</button>
+<button style="left:40%;top:78%" data-go="gear">设备补给</button>
+</dialog><dialog id="files"><div class="row"><b>存档管理</b><button onclick="this.closest('dialog').close()">关闭 ×</button></div><p id="storageNote"></p><p>更换文件路径或浏览器前先导出。导入会替换当前鱼缸，旧版本存档保持不变。</p><div class="row"><button id="out">导出 JSON</button><button id="in">导入 JSON</button><input hidden type="file" id="pick" accept=".json"></div></dialog><dialog id="desk"><div class="row"><b id="title"></b><button id="closeBtn">关闭 ×</button></div><p id="notice" role="status"></p><div id="cards"></div></dialog>
+<dialog id="rename" aria-labelledby="renameTitle">
+<form id="renameForm">
+<label id="renameTitle" for="fishName">给小鱼取名</label>
+<input id="fishName" autocomplete="off" enterkeyhint="done" autofocus aria-describedby="nameHelp">
+<p id="nameHelp">最多 12 个字，留空可恢复品种名。</p>
+<div class="row"><button type="button" id="cancelName">取消</button><button type="submit">保存名字</button></div>
+</form>
+</dialog><script>function founder(j) { return [j % 3, j % 3, (j + 1) % 3, j % 3, 1, 0, -1, -1]; }
 function insertFish(s, i, gene = founder(s.ids.length), full = 25) {
     if (s.ids.length + Number(!!s.egg) >= s.max)
         throw Error('没有空余鱼位');
@@ -135,7 +203,7 @@ function hatch(s) {
     s.births = (s.births || 0) + 1;
     s.baby = s.ids.length;
 }
-function normalize(input) {
+function legacy(input) {
     const s = structuredClone(input);
     const valid = (ok) => { if (!ok)
         throw Error('存档格式或数值无效'); };
@@ -183,17 +251,157 @@ function normalize(input) {
     return s;
 }
 
-const $ = id => document.getElementById(id), c = $('tank'), key = 'tidepool-local-v6', rand = Math.random, sin = Math.sin;
+// All clocks in seconds. Each tank owns its timer and stock of pellets.
+const duration=[300,900,3600,14400,43200], sale=[50,120,350,1000,3500], slots=[1,1,2,3,8]
+const bondTime=[600,1200,3600,7200,21600], hatchTime=[300,600,1800,3600,14400], rest=[1800,3600,10800,21600,43200]
+const feeds=['普通','营养','繁殖','星辉'], prices=[10,50,100,500], machines=[0,300,1200,5000,20000], volume=[0,100,300,1000,5000]
+const tankData=()=>({waste:[],shrimp:false,level:0,stock:[0,0,0,0],type:0,on:true,left:3600,clean:0,amount:5})
+const young=(id,i,sex=rand()<.5?0:1,gene=founder(id))=>({id,i,sex,gene,name:'',lock:false,age:0,full:80,room:0,cool:0,effect:0,buff:0})
+function normalize(raw){
+ const check=v=>{if(!v)throw Error('存档数据异常')}
+ const num=(v,m=1e12)=>Number.isFinite(v)&&v>=0&&v<=m
+ const int=(v,m)=>Number.isInteger(v)&&num(v,m)
+ if(raw.schema===8){
+  const a=raw.stock
+  check(Array.isArray(a)&&a.length<=100&&new Set(a.map(f=>f.id)).size===a.length&&int(raw.next)&&raw.next>0&&num(raw.coins,1e15)&&num(raw.last,1e15)&&int(raw.max,300)&&raw.max>=5)
+  const gene=g=>Array.isArray(g)&&g.length===8&&g.slice(0,4).every(x=>int(x,2))&&int(g[4])&&int(g[5],2)&&g.slice(6).every(x=>x===-1||int(x,raw.next-1))
+  check(a.every(f=>int(f.id,raw.next-1)&&int(f.i,4)&&int(f.sex,1)&&gene(f.gene)&&typeof f.name==='string'&&f.name.length<=24&&num(f.age,duration[f.i])&&num(f.full,100)&&int(f.room,1)&&num(f.cool)&&num(f.buff)&&int(f.effect,3)))
+  check(raw.rooms.length===2&&raw.rooms.every(r=>int(r.level,4)&&int(r.type,3)&&num(r.left,3600)&&num(r.clean,4)&&int(r.amount,20)&&r.stock.length===4&&r.stock.every(n=>int(n,5000))&&r.waste.length<=25&&r.waste.every(Number.isFinite)))
+  check(raw.book.length===5&&raw.book.every(x=>int(x))&&num(raw.bond)&&int(raw.fail,8)&&int(raw.area,4)&&int(raw.view,1)&&num(raw.visitors)&&int(raw.tripCount))
+  check(!raw.job||(int(raw.job.id,7)&&num(raw.job.left,28800)))
+  check(!raw.egg||(int(raw.egg.i,4)&&gene(raw.egg.z)&&num(raw.egg.left,14400)))
+  check(typeof raw.log==='string'&&typeof raw.nursery==='boolean'&&(!raw.view||raw.nursery))
+  const pair=a.filter(f=>f.room)
+  check(pair.every(f=>f.age===duration[f.i])&&(!pair.length||raw.nursery))
+  check(pair.length<=2&&(pair.length<2||pair[0].i===pair[1].i&&pair[0].sex!==pair[1].sex))
+  return raw
+ }
+ const old=legacy(raw), rooms=[tankData(),tankData()]
+ rooms[0].waste=old.waste;rooms[0].shrimp=old.shrimp
+ const book=[0,0,0,0,0], seen=[0,0,0,0,0]
+ const stock=old.ids.map((i,j)=>{
+  const f=young(j,i,seen[i]++%2,old.g[j])
+  f.age=Math.min(1,old.meals[j]/10)*duration[i]; f.full=old.full[j]
+  if(f.age===duration[i])book[i]++
+  return f
+ })
+ const egg=old.egg?{...old.egg,i:old.ids[old.egg.z[6]]}:null
+ return {schema:8,repair:old.repair,stock,next:stock.length,coins:old.coins,last:old.last,rooms,view:0,book,egg,
+ max:Math.max(old.max,stock.reduce((n,f)=>n+slots[f.i],egg?slots[egg.i]:0)),nursery:!!egg,bond:0,fail:0,area:0,tripCount:0,visitors:0,log:''}
+}
+const adult=f=>f.age>=duration[f.i], inRoom=v=>s.stock.filter(f=>f.room===v), current=()=>s.rooms[s.view]
+const water=r=>100-4*r.waste.length, used=()=>s.stock.reduce((n,f)=>n+slots[f.i],s.egg?slots[s.egg.i]:0)
+const complete=()=>s.book.filter(Boolean).length, effect=(f,i)=>f.buff>0&&f.effect===i
+const speed=f=>f.full<=30?0:(f.full>80?1.2:1)*(effect(f,1)?1.3:1)
+const income=f=>adult(f)&&!f.room?kinds[f.i][2]*.06*(f.full>30?1:.25):0
+function eat(f,type){
+ f.full=Math.min(100,f.full+[20,25,25,30][type])
+ if(type){f.effect=type;f.buff=3600}
+}
+function dispense(r,group){
+ let given=0
+ const k=r.type, smart=r.level===4
+ let count=smart?group.length:r.amount
+ if(smart&&r.stock[k]<count&&s.coins>=prices[k]){s.coins-=prices[k];r.stock[k]+=100}
+ while(count--&&r.stock[k]){
+  const f=group.filter(x=>x.full<=80.00001).sort((a,b)=>Math.round(a.full*1e6)-Math.round(b.full*1e6)||a.id-b.id)[0]
+  if(!f)break
+  eat(f,k);r.stock[k]--;given++
+ }
+ return given
+}
+function condition(pair){
+ if(s.egg)return '鱼卵孵化中 · '+timeText(s.egg.left)
+ if(pair.length<2)return '选择两条同种、异性的成鱼'
+ if(pair.some(f=>f.cool))return '休息中 · '+timeText(Math.max(...pair.map(f=>f.cool)))
+ if(pair.some(f=>f.full<=50))return '请投喂至双方饱腹超过 50%'
+ if(water(s.rooms[1])<80)return '请清理繁殖缸至水质 80%'
+ if(s.stock.length>=100||used()+slots[pair[0].i]>s.max)return '请扩缸，为鱼苗留出空间'
+ return ''
+}
+function court(pair){
+ const [a,b]=pair,i=a.i
+ const odds=[.8,.7,.6,.45,.3][i]+s.fail*.15+(pair.some(f=>effect(f,2))?.15:0)
+ if(rand()>=odds){s.fail++;s.bond=.8*bondTime[i];s.log='求偶未成功，下次成功率提高 15 个百分点';return}
+ const z=a.gene.slice(0,4).map((v,j)=>rand()<.5?v:b.gene[j])
+ const star=rand()<(pair.some(f=>effect(f,3))?.08:.02)?2:(a.gene[5]||b.gene[5])&&rand()<.25?1:0
+ z.push(Math.max(a.gene[4],b.gene[4])+1,star,a.id,b.id)
+ s.egg={z,i,left:hatchTime[i]};s.bond=s.fail=0
+ a.cool=b.cool=rest[i];s.log='产卵成功，孵化后鱼苗将自动回到主缸'
+}
+function timeText(n){return n>=3600?Math.floor(n/3600)+'时'+Math.floor(n%3600/60)+'分':Math.floor(n/60)+'分'+Math.floor(n%60)+'秒'}
+const jobs=[['邻里喂鱼',300,20],['水族店兼职',1800,100],['渔船帮工',14400,600],['海洋研究',28800,1000],['潮汐浅滩',600,0],['翡翠湖泊',1800,1],['暮光珊瑚礁',3600,2],['幽蓝深渊',28800,3]]
+function finishJob(){
+ const id=s.job.id,[name,,value]=jobs[id];s.job=null
+ if(id<4){s.coins+=value;s.log=name+'完成，获得 '+value+' 珍珠';return}
+ s.tripCount++;s.area=Math.max(s.area,value+1)
+ const i=rand()<.7?value+1:value
+ if(used()+slots[i]<=s.max&&s.stock.length+Number(!!s.egg)<100){
+  s.stock.push(young(s.next++,i));s.log=name+'归来，带回 '+kinds[i][0]+' 鱼苗'
+ }else{s.coins+=kinds[i][1];s.log=name+'归来，空间不足，鱼苗折价 '+kinds[i][1]+' 珍珠'}
+}
+// Split at hunger, growth, feeder and breeding boundaries so an offline hour
+// gives the same result as one hour with the tab open.
+function accrue(){
+ const now=Date.now(),before=s.coins
+ let portions=0
+ const grown=s.book.reduce((a,b)=>a+b,0),start=s.stock.length
+ let dt=Math.max(0,Math.min(28800,(now-s.last)/1000))
+ const awaySeconds=dt
+ s.last=now
+ while(dt>0){
+  const pair=inRoom(1),can=pair.length===2&&!condition(pair)
+  let d=Math.min(dt,s.job?.left??Infinity,s.egg?.left??Infinity)
+  if(can)d=Math.min(d,bondTime[pair[0].i]-s.bond)
+  for(const r of s.rooms){
+   if(r.level&&r.on)d=Math.min(d,r.left)
+   if(r.shrimp&&r.waste.length)d=Math.min(d,4-r.clean)
+  }
+  for(const f of s.stock){
+   if(f.cool)d=Math.min(d,f.cool)
+   if(f.buff)d=Math.min(d,f.buff)
+   if(!adult(f)&&speed(f))d=Math.min(d,(duration[f.i]-f.age)/speed(f))
+   for(const limit of [80,50,30])if(f.full>limit)d=Math.min(d,(f.full-limit)*180)
+  }
+  d=Math.min(dt,Math.max(.000001,d));dt-=d
+  const guests=s.museum?new Set(inRoom(0).filter(adult).map(f=>f.i)).size:0
+  s.visitors+=guests*d/60;s.coins+=guests*d/30
+  for(const f of s.stock){
+   s.coins+=income(f)*d/60
+   if(!adult(f)){
+    f.age+=d*speed(f)
+    if(f.age>=duration[f.i]-1e-7){f.age=duration[f.i];s.book[f.i]++;s.log=kinds[f.i][0]+' 成年了，已收入图鉴'}
+   }
+   f.full=Math.max(0,f.full-d/180);f.cool=Math.max(0,f.cool-d);f.buff=Math.max(0,f.buff-d)
+  }
+  if(s.egg&&(s.egg.left-=d)<=0){
+   const e=s.egg;s.stock.push(young(s.next++,e.i,undefined,e.z));s.egg=null;s.log=kinds[e.i][0]+' 孵化成功，已回主缸'
+  }
+  if(can&&(s.bond+=d)>=bondTime[pair[0].i])court(pair)
+  if(s.job&&(s.job.left-=d)<=0)finishJob()
+  s.rooms.forEach((r,v)=>{
+   if(r.shrimp&&r.waste.length&&(r.clean+=d)>=4){r.clean=0;r.waste.shift()}
+   if(r.level&&r.on&&(r.left-=d)<=0){r.left=3600;portions+=dispense(r,inRoom(v))}
+  })
+ }
+ if(awaySeconds>=60){
+  const extra=s.stock.length-start,adults=s.book.reduce((a,b)=>a+b,0)-grown
+  const report='离线 '+timeText(awaySeconds)+' · 投喂 '+portions+' 颗 · 成年 '+adults+' 条 · 新增 '+extra+' 条 · 珍珠净变化 '+Math.trunc(s.coins-before)
+  s.log=report+(s.log&&!s.log.startsWith('离线')?' ｜ '+s.log:'')
+ }
+ return s.coins-before
+}
+const $ = id => document.getElementById(id), c = $('tank'), key = 'tidepool-local-v8', rand = Math.random, sin = Math.sin;
 let kinds = [['薄荷灯', 25, 1, '#71fce4', '#149cb9'], ['橘子汽水', 55, 2, '#ffa65d', '#ea5050'], ['暮光蝶', 150, 5, '#e4b7ff', '#8757d9'], ['柠檬月', 400, 12, '#ffed8c', '#f69b40'], ['星河鲸', 1200, 35, '#9cdcff', '#5058d4']];
-let s = { coins: 35, ids: [0, 1, 0], max: 5, meals: [10, 0, 10], last: Date.now() }, saved = true;
+let s = { coins: 100, ids: [0], max: 5, meals: [0], full:[80], last: Date.now() }, saved = true;
 let storageNote = '当前浏览器自动保存', blocked = false;
 try {
-    for (let i = 6; i >= 1; i--) {
+    for (let i = 8; i >= 1; i--) {
         const raw = localStorage.getItem('tidepool-local-v' + i);
         if (raw) {
             s = normalize(JSON.parse(raw));
-            if (i < 6)
-                storageNote = '已从 V0.' + i + ' 复制存档';
+            if (i < 8)
+                storageNote = '已从旧版复制存档，原进度保留';
             break;
         }
     }
@@ -236,10 +444,10 @@ $('pick').onchange = async (event) => {
     if (!file)
         return;
     try {
-        if (file.size > 100000)
+        if (file.size > 250000)
             throw Error();
         const next = normalize(JSON.parse(await file.text()));
-        if (!confirm('导入含 ' + next.ids.length + ' 条鱼的存档并替换当前进度？'))
+        if (!confirm('导入含 ' + next.stock.length + ' 条鱼的存档并替换当前进度？'))
             return;
         const prev = localStorage.getItem(key);
         if (prev)
@@ -252,115 +460,6 @@ $('pick').onchange = async (event) => {
         $('storageNote').textContent = '导入失败，请核对 JSON 和存储权限。当前游戏未替换。';
     }
 };
-
-function parents() {
-    let pairs = [];
-    s.ids.forEach((v, i) => { for (let j = i + 1; j < s.ids.length; j++)
-        if (s.ids[j] === v && s.meals[i] >= 10 && s.meals[j] >= 10)
-            pairs.push([i, j]); });
-    return pairs[(s.births || 0) % pairs.length];
-}
-function breed() {
-    accrue();
-    let p = parents();
-    if (!p || s.egg || s.ids.length >= s.max)
-        return;
-    let [i, j] = p, a = s.g[i], b = s.g[j], z = [0, 1, 2, 3].map(k => Math.random() < .5 ? a[k] : b[k]);
-    z.push(Math.max(a[4], b[4]) + 1, Math.random() < .02 ? 2 : (a[5] || b[5]) && Math.random() < .25 ? 1 : 0, i, j);
-    s.egg = { z, left: s.births ? 720 : 90 };
-    save();
-    hud();
-}
-function born() { hatch(s); if (readyFish)
-    spawn(s.ids.at(-1)); }
-var readyFish = false;
-const eco = () => s.max > 5, quality = () => Math.max(0, 100 - s.waste.length * 4), boost = () => eco() && quality() >= 80 ? 1.25 : 1, base = j => kinds[s.ids[j]][2] * (s.meals[j] >= 10 ? 1.25 : 1), rate = () => s.ids.reduce((a, i, j) => a + base(j) * (s.full[j] >= 50 ? 1.5 : 1), 0) * boost(), cost = () => s.max === 5 ? 35 : 80 * 2 ** ((s.max - 8) / 3);
-function accrue() {
-    let now = Date.now(), dt = Math.min(28800, Math.max(0, (now - s.last) / 1000)), n = 0;
-    while (dt > 0) {
-        let step = s.shrimp && s.waste.length ? Math.min(dt, 4 - s.clean) : dt;
-        if (s.egg)
-            step = Math.min(step, s.egg.left);
-        s.full.forEach((v, j) => { n += boost() * base(j) * (step + .5 * Math.min(step, Math.max(0, (v - 50) * 6))) / 60; s.full[j] = Math.max(0, v - step / 6); });
-        dt -= step;
-        if (s.egg && (s.egg.left -= step) <= 0)
-            born();
-        if (s.shrimp && s.waste.length) {
-            s.clean += step;
-            if (s.clean >= 4) {
-                s.waste.shift();
-                s.clean = 0;
-            }
-        }
-    }
-    s.coins += n;
-    s.last = now;
-    return n;
-}
-
-function nursery() {
-    let p = parents(), n = Math.ceil(s.egg?.left || 0);
-    $('pair').disabled = !!s.egg || !p || s.ids.length >= s.max;
-    $('state').textContent = s.egg ? '孵化中 · 已占位 ' + Math.floor(n / 60) + ':' + String(n % 60).padStart(2, '0') : s.baby ? '新成员 #' + s.baby + ' 已出生 · 打开家谱查看' : s.ids.length >= s.max ? '鱼缸已满，请扩缸' : p ? '亲鱼 #' + (p[0] + 1) + ' × #' + (p[1] + 1) + ' · ' + (s.births ? '12 分钟' : '90 秒') : '养大两条同种鱼即可繁殖';
-    if ($('tree').open)
-        $('history').innerHTML = s.g.map((z, j) => '<p style="border-bottom:1px solid #306073;padding:10px"><b style="color:#ffdc96">#' + (j + 1) + ' ' + kinds[s.ids[j]][0] + ' G' + z[4] + ['', ' ✦ 遗传星辉', ' ✦ 星辉变异'][z[5]] + '</b>　' + (z[4] > 1 ? '双亲 #' + (z[6] + 1) + ' × #' + (z[7] + 1) : '初代') + '<br>' + ['原色', '暖霞', '冰蓝'][z[0]] + ' · ' + ['流线', '雪点', '环纹'][z[1]] + ' · ' + ['小巧', '匀称', '丰圆'][z[2]] + ' · ' + ['好奇', '合群', '害羞'][z[3]] + '</p>').reverse().join('');
-}
-$('pair').onclick = breed;
-$('showTree').onclick = () => { s.baby = 0; $('tree').showModal(); hud(); };
-let tm;
-function say(t) { $('tip').textContent = t; clearTimeout(tm); tm = setTimeout(() => $('tip').textContent = '拖动旋转　·　双指或滚轮缩放　·　轻点投喂', 5200); }
-function panel() {
-    $('reef').innerHTML = '<span id="stage"></span><button id="book">鱼群手册</button>' + (eco() ? '<button id="sweep">清理残饵</button>' + (s.shrimp ? '' : '<button id="buy">清洁虾 ◉ 20</button>') : '<button id="expand">首次扩缸 ◉ 35</button>');
-    $('book').onclick = () => { $('album').showModal(); hud(); };
-    if (!eco())
-        $('expand').onclick = () => { accrue(); if (s.coins < 35)
-            return say('珍珠不足，挂机也能积攒'); s.coins -= 35; s.max = 8; panel(); save(); hud(); say('生态解锁 · 保持水质可增产 25%'); };
-    else {
-        $('sweep').onclick = () => { accrue(); s.waste = []; save(); hud(); say('缸底已清理'); };
-        if (!s.shrimp)
-            $('buy').onclick = () => { accrue(); if (s.coins < 20)
-                return say('还需要 ' + Math.ceil(20 - s.coins) + ' 颗珍珠'); s.coins -= 20; s.shrimp = true; panel(); save(); hud(); say('清洁虾每 4 秒清理一粒残饵'); };
-    }
-}
-panel();
-function hud() {
-    nursery();
-    $('stage').innerHTML = (eco() ? '第二章 · 珊瑚湾　水质 ' + quality() + '%　残饵 ' + s.waste.length + '<br>' + (boost() > 1 ? '水质达标，产量 +25%' : '清理至水质 ≥ 80%，恢复增产') + (s.shrimp ? ' · 清洁虾在岗' : '') : '第一章 · 浅水湾　首次扩缸解锁生态<br>喂到半饱可增产，吃满 10 粒就长大') + '　·　饱腹 ' + Math.round(s.full.reduce((a, b) => a + b, 0) / s.ids.length) + '%';
-    if ($('album').open)
-        $('list').innerHTML = s.ids.map((i, j) => '<div style="color:' + kinds[i][3] + '">' + kinds[i][0] + ' #' + (j + 1) + '　' + ['好奇', '合群', '害羞'][s.g[j][3]] + ' · ' + (fish[j]?.mode || '巡游') + '　' + (s.meals[j] >= 10 ? '成鱼' : '成长 ' + s.meals[j] + '/10') + '　饱腹 ' + Math.round(s.full[j]) + '%<progress max="100" value="' + s.full[j] + '"></progress></div>').join('');
-    $('money').textContent = '◉ ' + Math.floor(s.coins) + ' 珍珠';
-    $('rate').textContent = '+' + Number(rate().toFixed(2)) + ' / 分钟';
-    $('cap').textContent = '鱼群 ' + s.ids.length + ' / ' + s.max + '　·　图鉴 ' + new Set(s.ids).size + '/5';
-    $('info').textContent = (saved ? '本机自动存档 · 离线收益最多 8 小时' : '存档不可用，请允许浏览器本地存储') + '　｜　' + (new Set(s.ids).size === 5 ? '图鉴已集齐！' : '下个目标 · 收集' + kinds.find((k, i) => !s.ids.includes(i))[0]);
-    $('wallet').textContent = '珍珠 ' + Math.floor(s.coins) + '　｜　容量 ' + s.ids.length + '/' + s.max;
-}
-let away = accrue();
-if (s.repair)
-    say('旧版基因已尝试修复，请核对家谱');
-save();
-hud();
-if (away >= 1)
-    say('欢迎回来！离线收获 ' + Math.floor(away) + ' 颗珍珠');
-setInterval(() => { accrue(); save(); hud(); }, 1000);
-for (let e of ['pagehide', 'visibilitychange'])
-    window.addEventListener(e, () => { let n = accrue(); if (n >= 1)
-        say('收获 ' + Math.floor(n) + ' 颗珍珠'); save(); hud(); });
-const fish = [], food = [], pop = [];
-s.ids.forEach(spawn);
-readyFish = true;
-function market() { hud(); $('items').replaceChildren(); [...kinds, ['扩缸 +3', cost()]].forEach(([name, price, r, color], i) => { if (i === 5 && s.max >= 20)
-    return; let b = document.createElement('button'); b.innerHTML = '<span style="color:' + (color || '#fff') + '">' + name + (r ? '　+' + r + '/分' : '') + '</span><b>◉ ' + price + '</b>'; b.onclick = () => { accrue(); if (i < 5 && s.ids.length + Number(!!s.egg) >= s.max)
-    return $('notice').textContent = '没有空位，孵化中的鱼卵也会占位。'; if (s.coins < price)
-    return $('notice').textContent = '还差 ' + Math.ceil(price - s.coins) + ' 颗珍珠'; s.coins -= price; if (i === 5) {
-    s.max += 3;
-    panel();
-}
-else {
-    insertFish(s, i);
-    spawn(i);
-} save(); market(); $('notice').textContent = name + ' · 已完成'; }; $('items').append(b); }); }
-$('shop').onclick = () => { market(); $('market').showModal(); };
-$('closeBtn').onclick = () => $('market').close();
 
 // Orthographic orbit camera. Y up, tank interior 8 x 4 x 4.
 const gl=c.getContext('webgl2',{alpha:true,antialias:true,premultipliedAlpha:true})
@@ -548,9 +647,9 @@ halo(2.25,1.1,.36,1.82,-.72)
 for(let i=0;i<48;i++)halo(roll()*7-3.5,.6+roll()*2.8,roll()*3-1.5,.12,i%2?.48:-.51)
 const glows=batch(true)
 
-function spawn(i){
- const j=fish.length
- fish.push({i,j,x:((j*2.1+1.7)%5)-2.5,y:1.78+(j*1.13)%1.68,z:sin(j*4.8)*.91+.31,heading:j%2?2.96:.34,mode:'结伴',vx:0,vy:0,vz:0,p:j*2.47})
+function spawn(record){
+ const j=fish.length,i=record.i
+ fish.push({record,i,j,x:((j*2.1+1.7)%5)-2.5,y:1.78+(j*1.13)%1.68,z:sin(j*4.8)*.91+.31,heading:j%2?2.96:.34,mode:'结伴',vx:0,vy:0,vz:0,p:j*2.47})
 }
 const bodies=[
  [1,.23,.21,0x21eadf,0x087790],
@@ -559,8 +658,8 @@ const bodies=[
  [.78,.49,.19,0xffdd40,0xe67c18],
  [1.28,.33,.34,0x61acff,0x364da0]]
 function model(f,t){
- const {i,j,x,y,z}=f,gene=s.g[j], [L,H,W,first,fin]=bodies[i]
- const u=(s.meals[j]>=10?1.16:gene[4]===1?.95:.68)*[.92,1,1.07][gene[2]]
+ const {i,j,x,y,z}=f,gene=f.record.gene, [L,H,W,first,fin]=bodies[i]
+ const u=(.62+.54*f.record.age/duration[i])*[.92,1,1.07][gene[2]]
  const body=gene[5]?0xffeb85:gene[0]===0?first:gene[0]===1?[0xffac88,0xff9934,0xff95bb,0xffbc46,0xc68aff][i]:[0x55e2ff,0xff7453,0xbfa0ff,0xfff87c,0x76ddff][i]
  const ca=cos(f.heading),sa=sin(f.heading),tilt=clamp(f.vy*.38,-.64,.64),ct=cos(tilt),st=sin(tilt)
  const beat=sin(t*(f.mode==='睡觉'?2:8)+f.p)
@@ -597,15 +696,18 @@ function model(f,t){
 let wake=0,hover=null
 function swim3(f,t,dt){
  let x,y,z,speed=.85,d=Infinity,target
- if(s.full[f.j]<90)for(const p of food){
+ if(f.record.full<90)for(const p of food){
   let r=Math.hypot(f.x-p.x,f.y-p.y,f.z-p.z)
   if(r<d){d=r;target=p}}
- const trait=s.g[f.j][3]
+ const trait=f.record.gene[3]
  if(target){
   f.mode='追食';({x,y,z}=target);speed=2.18
-  if(d<.31){food.splice(food.indexOf(target),1);accrue();s.meals[f.j]++;s.full[f.j]=Math.min(100,s.full[f.j]+20);hud()}
+  if(d<.31){food.splice(food.indexOf(target),1);accrue();eat(f.record,0);hud()}
  }else if(night&&t>wake){
   x=(f.j%2?1:-1)*(1.24+(f.j%4)*.35);y=.76+.23*(f.j%5);z=.3+.66*sin(f.p);speed=.6;f.mode='睡觉'
+ }else if(s.view&&fish.length===2&&s.bond>0&&!condition(inRoom(1))){
+  const angle=t*.83+f.j*Math.PI
+  x=1.1*cos(angle);z=.83*sin(angle);y=2.2+.3*sin(t);f.mode='求偶'
  }else if(hover&&t-hover.t<2.2&&trait!==2){
   x=hover.x+cos(f.p)*.63;z=hover.z+sin(f.p)*.63;y=2.45+.25*sin(f.p);speed=1.28;f.mode='好奇'
  }else if((t+f.j*6)%36>(trait===2?24:31)){
@@ -626,15 +728,221 @@ function swim3(f,t,dt){
 }
 function actors(t,dt){
  for(let j=food.length-1;j>=0;j--){let p=food[j];p.y-=dt*.205
- if(p.y<=ground(p.x,p.z)+.05){food.splice(j,1);if(eco()&&s.waste.length<25)s.waste.push((p.x+4)*67.5)}
+ if(p.y<=ground(p.x,p.z)+.05){food.splice(j,1);if(current().waste.length<25)current().waste.push((p.x+4)*67.5)}
  else stone(p.x,p.y,p.z,.06,.06,.06,0xffbb45,1,4)}
- for(let v of s.waste){let x=v/67.5-4;stone(x,ground(x,.7)+.04,.7,.065,.05,.06,0xd86638)}
- if(s.shrimp){let x=s.waste.length?s.waste[0]/67.5-4:sin(t*.51)*1.6
+ if(current().level){
+  stone(1.85,4.02,0,.48,.25,.35,0x134151,1,8)
+  stone(1.85,3.83,0,.17,.1,.14,current().on&&current().stock[current().type]?0x75ffd1:0xf8ad6a,1,6)
+ }
+ for(let v of current().waste){let x=v/67.5-4;stone(x,ground(x,.7)+.04,.7,.065,.05,.06,0xd86638)}
+ if(current().shrimp){let x=current().waste.length?current().waste[0]/67.5-4:sin(t*.51)*1.6
  for(let j=0;j<7;j++)stone(x+j*.07,.46+.09*sin(j*.66),.7,.09,.093,.08,j%2?0xff7b64:0xffeed1,1,5)}
- if(s.egg)stone(-.86,.46,1.22,.16,.23,.16,0xffedaa,1)
+ if(s.view&&s.egg)stone(-.86,.46,1.22,.16,.23,.16,0xffedaa,1)
  for(let i=0;i<66;i++){let y=(i*.773+t*(.18+(i%8)*.058))%3.68+.24,x=(i%2?1:-1)*(1.77+1.36*sin(i*2.35)+.1*sin(t+i)),r=.013+i%5*.006
  stone(x,y,1.29*sin(i*58),r,r,r,night?0xccafff:0xbafaff,1,4)}
  for(let f of fish)swim3(f,t,dt)
+}
+
+const fish=[],food=[]
+let timer,tab='',signature='',selected=null
+function say(msg){
+ $('tip').textContent=msg;clearTimeout(timer)
+ timer=setTimeout(()=>$('tip').textContent='拖动旋转 · 双指缩放 · 轻点投喂',4800)
+}
+const label=f=>(f.name||kinds[f.i][0])+' #'+(f.id+1)+(f.sex?' ♀':' ♂')
+const roomName=()=>s.view?'繁殖缸':'幻光湾'
+function hud(){
+ const group=inRoom(s.view),pair=inRoom(1),r=current()
+ const sig=s.view+':'+group.map(f=>f.id).join()
+ if(signature!==sig){
+  fish.length=food.length=0;group.forEach(spawn);signature=sig
+ }
+ $('place').textContent=roomName()
+ $('money').textContent='◉ '+Math.floor(s.coins)+' 珍珠'
+ $('rate').textContent='观赏 +'+s.stock.reduce((a,f)=>a+income(f),0).toFixed(2)+'/分'
+ $('cap').textContent='空间 '+used()+'/'+s.max+' · 图鉴 '+complete()+'/5'
+ const hungry=group.filter(f=>!speed(f)).length
+ const first=group.find(f=>!adult(f))
+ $('stage').textContent=roomName()+' '+group.length+' 条 · 水质 '+water(r)+'% · '+(hungry?hungry+' 条饥饿':first?'成长 '+Math.floor(first.age/duration[first.i]*100)+'%':'可投喂')
+ $('switch').textContent=s.view?'回到主缸':s.nursery?'进入繁殖缸':'购置 500'
+ $('state').textContent=!s.nursery?'购置独立鱼缸后，可移入同种异性成鱼。':condition(pair)||('求偶 '+Math.floor(s.bond/bondTime[pair[0].i]*100)+'% · '+timeText(bondTime[pair[0].i]-s.bond))
+ $('info').textContent=(saved?'本机存档 · 离线最多 8 小时':'存档异常，请导出备份')+' ｜ '+(s.log||'养大第一条鱼，解锁永久图鉴')
+ $('town').textContent=s.job?jobs[s.job.id][0]+' · '+timeText(s.job.left):'海边小镇　·　打工与出海'
+}
+function pay(n){
+ if(n>s.coins)throw Error('还差 '+Math.ceil(n-s.coins)+' 珍珠')
+ s.coins-=n
+}
+function action(fn){
+ accrue()
+ let msg
+ try{msg=fn()||'已完成'}catch(e){msg=e.message}
+ save();hud()
+ if($('desk').open){draw();$('notice').textContent=msg+' · 余额 '+Math.floor(s.coins)}
+ else say(msg)
+}
+function node(parent,tag,txt){
+ const el=document.createElement(tag);el.textContent=txt;parent.append(el);return el
+}
+function card(title,desc){
+ const a=node($('cards'),'article','')
+ node(a,'b',title);node(a,'p',desc);return a
+}
+function btn(a,name,fn){node(a,'button',name).onclick=()=>action(fn)}
+function buyRoom(){
+ if(!s.nursery){pay(500);s.nursery=true}
+ s.view=1;return '已进入繁殖缸'
+}
+function move(f){
+ if(f.room){f.room=0;s.bond=s.fail=0;return '已回主缸'}
+ const p=inRoom(1)
+ if(!adult(f)||p.length>=2||p.some(a=>a.i!==f.i||a.sex===f.sex))throw Error('需要同种异性成鱼，最多两条')
+ f.room=1;return '已移入繁殖缸'
+}
+function editName(f){
+ const dialog=$('rename'),input=$('fishName')
+ $('renameTitle').textContent='给 '+kinds[f.i][0]+' #'+(f.id+1)+' 取名'
+ input.value=f.name
+ input.setCustomValidity('')
+ input.oninput=()=>input.setCustomValidity('')
+ $('cancelName').onclick=()=>dialog.close()
+ $('renameForm').onsubmit=e=>{
+  e.preventDefault()
+  const name=input.value.trim()
+  if(Array.from(name).length>12){
+   input.setCustomValidity('名字最多 12 个字，请缩短后再保存。')
+   input.reportValidity()
+   return
+  }
+  dialog.close()
+  action(()=>{
+   f.name=name
+   return name?'已改名为「'+name+'」':'已恢复品种名'
+  })
+  if(!saved)$('notice').textContent='名字仅在本次游戏生效，请导出存档。'
+ }
+ dialog.showModal()
+ input.select()
+}
+function fishCards(pairMode){
+ if(pairMode){
+  card('繁殖缸 · '+$('state').textContent,'先移入两条同种异性成鱼，留出一条鱼苗的空间。亲鱼保持饱腹超过 50%，水质至少 80%。移出亲鱼会重置亲密度。')
+  if(!s.nursery){btn($('cards'),'购置繁殖缸 ◉ 500',buyRoom);return}
+ }
+ const list=selected?[selected]:pairMode?s.stock.filter(adult).sort((a,b)=>b.room-a.room):inRoom(s.view)
+ if(!pairMode)card('成长指南','每小时消耗 20 点饱腹度。低于 30 暂停成长，超过 80 加速 20%。成年后自动收入图鉴，可锁定或出售。')
+ if(!list.length)card('暂无'+(pairMode?'成鱼':'鱼群'),pairMode?'请先养大两条鱼苗':'可在鱼市购买或从主缸挑选亲鱼')
+ for(const f of list){
+  const i=f.i,progress=f.age/duration[i]
+  const a=card(label(f)+(f.lock?' · 已锁定':''),kinds[i][0]+' · '+(f.room?'繁殖缸':'主缸')+' · 饱腹 '+Math.ceil(f.full)+'% · '+(adult(f)?'成年':(progress<.3?'鱼苗':'幼鱼')+' '+Math.floor(progress*100)+'% · '+(speed(f)?'按当前速度还需 '+timeText((duration[i]-f.age)/speed(f)):'饥饿暂停'))+(f.buff?' · '+feeds[f.effect]+'增益 '+timeText(f.buff):''))
+  if(pairMode){btn(a,f.room?'移回主缸':'移入繁殖缸',()=>move(f));continue}
+  const bar=node(a,'progress','');bar.value=progress
+  node(a,'button',f.name?'改名':'取名').onclick=()=>editName(f)
+  btn(a,f.lock?'解锁':'锁定',()=>{f.lock=!f.lock})
+  const r=current()
+  if(r.stock[r.type])btn(a,'喂一颗'+feeds[r.type]+'粮',()=>{if(!r.stock[r.type])throw Error('请先补充饲料');if(f.full>=99)throw Error('已经吃饱了');r.stock[r.type]--;eat(f,r.type)})
+  if(adult(f)&&!f.lock&&!f.room){
+   const price=sale[i]*(f.gene[5]?3:1)
+   btn(a,'出售 ◉ '+price,()=>{
+    if(!confirm('出售 '+label(f)+'？图鉴会保留。'))return '已取消'
+    selected=null;s.stock.splice(s.stock.indexOf(f),1);s.coins+=price;return '出售成功'
+   })
+  }
+ }
+}
+function equipment(){
+ const r=current(),l=r.level
+ const a=card(roomName()+' · 水质 '+water(r)+'%', '残饵 '+r.waste.length+' 颗 · '+(r.shrimp?'过滤器每 4 秒清理一颗':'残饵会降低水质'))
+ btn(a,'清理残饵',()=>{r.waste=[]})
+ if(!r.shrimp)btn(a,'安装过滤器 ◉ 20',()=>{pay(20);r.shrimp=true})
+ const b=card(['未安装','初级','中级','高级','智能'][l]+'喂食器',l?(r.on?'下次 '+timeText(r.left):'已暂停')+' · 每小时'+(l===4?'按需补给，缺粮自动采购':'最多 '+r.amount+' 颗')+' · '+feeds[r.type]+'粮 '+r.stock[r.type]+'/'+volume[l]:'初级每小时最多投 5 颗，优先喂饱腹最低的鱼。手动撒粮免费。')
+ if(l<4)btn(b,(l?'升级':'安装')+' ◉ '+machines[l+1],()=>{pay(machines[l+1]);r.level++;r.amount=[0,5,10,20,20][r.level]})
+ if(l)btn(b,r.on?'暂停':'恢复',()=>{r.on=!r.on})
+ if(l===3)btn(b,'设定投放量',()=>{const n=Number(prompt('每小时 1 到 20 颗',r.amount));if(Number.isInteger(n)&&n>=1&&n<=20)r.amount=n})
+ feeds.forEach((name,i)=>{
+  const a=card(name+'粮 × '+r.stock[i]+(r.type===i?' · 使用中':''),['饱腹 +20','饱腹 +25 · 成长提速 30%','饱腹 +25 · 受孕率提高 15 个百分点','饱腹 +30 · 星辉变异率升至 8%'][i]+(i?' · 持续一小时':''))
+  const n=Math.min(100,(volume[l]||100)-r.stock[i]),price=prices[i]*n/100
+  if(n>0)btn(a,'补 '+n+' 颗 ◉ '+Number(price.toFixed(2)),()=>{pay(price);r.stock[i]+=n})
+  if(i!==r.type)btn(a,'切换',()=>{r.type=i})
+ })
+}
+function town(){
+ const a=card('海风码头 · '+s.tripCount+' 次航行',s.job?jobs[s.job.id][0]+' · '+timeText(s.job.left):'可同时养鱼和执行一项任务，完成后自动结算。')
+ a.className='coast'
+ const routes=card('航海图 · 已开放 '+Math.min(4,s.area+1)+' / 4','完成当前最远的一次航行即可开启下一片海域。')
+ node(routes,'p',jobs.slice(4).map(([name],i)=>i<=s.area?name:'未探索').join('  ›  '))
+ if(!s.job)jobs.forEach(([name,d,v],id)=>{
+  if(id>=4&&v>s.area)return
+  const b=card(name+' · '+timeText(d),id<4?'报酬 ◉ '+v:'可能带回 '+kinds[v][0]+' 或 '+kinds[v+1][0]+'，空间不足自动折价。')
+  btn(b,id<4?'开始打工':'出海探索',()=>{s.job={id,left:d};return '已经出发'})
+ })
+ const m=card('海岸水族馆',s.museum?'累计游客 '+Math.floor(s.visitors)+' 人 · 主缸每种成鱼每分钟吸引一位游客，每人 2 珍珠':'集齐五种成年图鉴，开设展厅')
+ if(!s.museum)btn(m,'开馆 ◉ 5000',()=>{if(complete()<5)throw Error('图鉴尚未集齐');pay(5000);s.museum=true})
+}
+function draw(){
+ $('cards').replaceChildren()
+ if(tab==='gear')return equipment()
+ if(tab==='pair'||tab==='book')return fishCards(tab==='pair')
+ if(tab==='town')return town()
+ if(tab==='showTree')return s.stock.forEach(f=>card(label(f)+' · G'+f.gene[4]+['',' 遗传星辉',' 星辉变异'][f.gene[5]],(f.gene[4]>1?'双亲 #'+(f.gene[6]+1)+' × #'+(f.gene[7]+1):'初代')+' · '+['好奇','合群','害羞'][f.gene[3]]+' · '+['流线','雪点','环纹'][f.gene[1]]))
+ if(tab==='shop'){
+  const price=s.max===5?35:80*Math.pow(2,Math.max(0,Math.floor((s.max-8)/3)))
+  const a=card('主缸空间 '+used()+'/'+s.max,'鱼苗和亲鱼均预留成年空间。指定性别加价 50%。')
+  if(s.max<32)btn(a,'扩缸 +3 ◉ '+price,()=>{pay(price);s.max+=3})
+ }
+ kinds.forEach(([name,cost],i)=>{
+  const a=card(name+(tab==='atlas'?' · '+(s.book[i]?'累计养成 '+s.book[i]+' 条':'尚未养成'):' · 鱼苗'),'空间 '+slots[i]+' · 成长 '+timeText(duration[i])+' · 售价 '+sale[i]+' · 求偶 '+timeText(bondTime[i]))
+  if(tab==='shop')['随机','♂','♀'].forEach((sex,j)=>{
+   const price=Math.ceil(cost*(j?1.5:1))
+   btn(a,sex+' ◉ '+price,()=>{
+    if(used()+slots[i]>s.max||s.stock.length+Number(!!s.egg)>=100)throw Error('主缸空间不足')
+    pay(price);s.stock.push(young(s.next++,i,j?j-1:undefined));return name+' 已进入主缸'
+   })
+  })
+ })
+}
+function openDesk(id,title){
+ accrue();hud();selected=null;tab=id;$('title').textContent=title;$('notice').textContent='可用珍珠 '+Math.floor(s.coins)
+ draw();$('desk').showModal();$('desk').scrollTop=0
+}
+for(const id of ['shop','book','pair','gear','atlas','town','showTree'])$(id).onclick=()=>openDesk(id,$(id).textContent)
+$('closeBtn').onclick=()=>$('desk').close()
+$('switch').onclick=()=>action(()=>{if(!s.nursery){if(confirm('花费 500 珍珠购买繁殖缸？'))return buyRoom();return '已取消'}s.view=1-s.view;return roomName()})
+function tick(){
+ const n=accrue();save();hud()
+ if($('desk').open&&!$('rename').open&&['book','pair','gear','town'].includes(tab)){
+  const pos=$('desk').scrollTop,focused=document.activeElement
+  if(!focused.matches('#cards button')&&!$('cards').querySelector(':active')){draw();$('desk').scrollTop=pos}
+ }
+ if(n>=1)say('欢迎回来 · 收获 '+Math.floor(n)+' 珍珠')
+}
+tick();setInterval(tick,1000)
+document.addEventListener('visibilitychange',tick)
+window.addEventListener('pagehide',tick)
+$('home').onclick=()=>$('cottage').showModal()
+$('cottage').onclick=e=>{
+ const dest=e.target.dataset.go
+ if(!dest)return
+ $('cottage').close()
+ if(dest==='main')action(()=>{s.view=0;return roomName()})
+ else if(dest==='nursery'){
+  if(s.nursery)action(buyRoom)
+  else $('pair').click()
+ }else $(dest).click()
+}
+function inspectFish(e){
+ if(document.body.classList.contains('quiet'))return false
+ const r=c.getBoundingClientRect()
+ let pick=null,best=Infinity
+ for(const f of fish){
+  const depth=f.x*sin(az)+f.z*cos(az)
+  const x=(1+px+(f.x*cos(az)-f.z*sin(az))*scaleX)*r.width/2
+  const y=(1-py-((f.y-1.8)*cos(el)-depth*sin(el))*scaleY)*r.height/2
+  const distance=Math.hypot(e.clientX-r.left-x,(e.clientY-r.top-y)*1.2)
+  if(distance<Math.max(17,r.width*scaleX*.22)&&distance<best){pick=f.record;best=distance}
+ }
+ if(!pick)return false
+ openDesk('book','个体档案');selected=pick;draw();return true
 }
 
 let drag=null,clock=0,prev=-1,frames=0,stamp=0
@@ -691,7 +999,8 @@ c.onpointermove=e=>{
 }
 function endGesture(e){
  if(!touches.delete(e.pointerId))return
- if(e.type==='pointerup'&&!pinch&&drag&&!drag.moved&&drag.b===0&&Math.hypot(e.clientX-drag.x,e.clientY-drag.y)<9){const p=point(e);feed(p.x,p.z)}
+ if(e.type==='pointerup'&&!pinch&&drag&&!drag.moved&&drag.b===0&&Math.hypot(e.clientX-drag.x,e.clientY-drag.y)<9){const p=point(e)
+  if(!inspectFish(e))feed(p.x,p.z)}
  rebase()
 }
 c.onpointerup=c.onpointercancel=c.onlostpointercapture=endGesture
